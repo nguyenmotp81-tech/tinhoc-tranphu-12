@@ -20,7 +20,7 @@ export const IMPORT_COLUMNS = [
 ] as const;
 
 type ImportColumn = (typeof IMPORT_COLUMNS)[number];
-type RawRow = Record<ImportColumn, string>;
+export type RawRow = Record<ImportColumn, string>;
 
 export interface ParsedImportRow {
   row: number;
@@ -31,7 +31,7 @@ export interface ParsedImportRow {
 
 export const MAX_IMPORT_ROWS = 500;
 
-function normalizeToken(value: string): string {
+export function normalizeToken(value: string): string {
   return value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -152,19 +152,20 @@ export function validateRawRow(raw: RawRow, rowNumber: number): ParsedImportRow 
   };
 }
 
-function toRawRow(get: (col: ImportColumn) => unknown): RawRow {
-  const out = {} as RawRow;
-  for (const col of IMPORT_COLUMNS) {
-    const v = get(col);
-    out[col] = v === null || v === undefined ? '' : String(v).replace(/\r\n/g, '\n');
-  }
-  return out;
-}
-
-/** Đọc tệp .csv (UTF-8) hoặc .xlsx theo mẫu, trả về các dòng đã kiểm tra. */
-export async function parseQuestionFile(file: File): Promise<ParsedImportRow[]> {
+/**
+ * Đọc tệp .csv (UTF-8) hoặc .xlsx thành các dòng {tên cột chuẩn hóa: giá trị}.
+ * `required` là các cột bắt buộc phải có trong dòng tiêu đề.
+ */
+export async function readSheetRows(
+  file: File,
+  required: readonly string[],
+  maxRows: number,
+): Promise<Record<string, string>[]> {
   const name = file.name.toLowerCase();
-  let raws: RawRow[] = [];
+  let headers: string[] = [];
+  let rows: Record<string, string>[] = [];
+  const clean = (v: unknown) =>
+    v === null || v === undefined ? '' : String(v).replace(/\r\n/g, '\n');
 
   if (name.endsWith('.csv')) {
     const text = (await file.text()).replace(/^\uFEFF/, '');
@@ -173,32 +174,48 @@ export async function parseQuestionFile(file: File): Promise<ParsedImportRow[]> 
       skipEmptyLines: 'greedy',
       transformHeader: (h) => normalizeToken(h),
     });
-    const headers = parsed.meta.fields ?? [];
-    const missing = IMPORT_COLUMNS.filter(
-      (c) => c !== 'slug_bai_hoc' && c !== 'giai_thich' && !headers.includes(c),
-    );
-    if (missing.length > 0) throw new Error(`Tệp thiếu cột: ${missing.join(', ')}`);
-    raws = parsed.data.map((row) => toRawRow((col) => row[col]));
+    headers = parsed.meta.fields ?? [];
+    rows = parsed.data.map((row) => {
+      const out: Record<string, string> = {};
+      for (const h of headers) out[h] = clean(row[h]);
+      return out;
+    });
   } else if (name.endsWith('.xlsx')) {
-    const rows = await readXlsxFile(file);
-    if (rows.length < 2) throw new Error('Tệp Excel cần dòng tiêu đề và ít nhất 1 dòng dữ liệu.');
-    const headers = rows[0].map((cell) => normalizeToken(String(cell ?? '')));
-    const missing = IMPORT_COLUMNS.filter(
-      (c) => c !== 'slug_bai_hoc' && c !== 'giai_thich' && !headers.includes(c),
-    );
-    if (missing.length > 0) throw new Error(`Tệp thiếu cột: ${missing.join(', ')}`);
-    raws = rows
+    const sheet = await readXlsxFile(file);
+    if (sheet.length < 2) throw new Error('Tệp Excel cần dòng tiêu đề và ít nhất 1 dòng dữ liệu.');
+    headers = sheet[0].map((cell) => normalizeToken(String(cell ?? '')));
+    rows = sheet
       .slice(1)
       .filter((r) => r.some((cell) => String(cell ?? '').trim() !== ''))
-      .map((r) => toRawRow((col) => r[headers.indexOf(col)]));
+      .map((r) => {
+        const out: Record<string, string> = {};
+        headers.forEach((h, i) => {
+          out[h] = clean(r[i]);
+        });
+        return out;
+      });
   } else {
     throw new Error('Chỉ hỗ trợ tệp .csv hoặc .xlsx.');
   }
 
-  if (raws.length === 0) throw new Error('Tệp không có dòng dữ liệu nào.');
-  if (raws.length > MAX_IMPORT_ROWS)
-    throw new Error(`Mỗi lần chỉ nhập tối đa ${MAX_IMPORT_ROWS} câu. Hãy chia nhỏ tệp.`);
+  const missing = required.filter((c) => !headers.includes(c));
+  if (missing.length > 0) throw new Error(`Tệp thiếu cột: ${missing.join(', ')}`);
+  if (rows.length === 0) throw new Error('Tệp không có dòng dữ liệu nào.');
+  if (rows.length > maxRows)
+    throw new Error(`Mỗi lần chỉ nhập tối đa ${maxRows} câu. Hãy chia nhỏ tệp.`);
+  return rows;
+}
 
+export function toRawRow(row: Record<string, string>): RawRow {
+  const out = {} as RawRow;
+  for (const col of IMPORT_COLUMNS) out[col] = row[col] ?? '';
+  return out;
+}
+
+/** Đọc tệp .csv (UTF-8) hoặc .xlsx theo mẫu, trả về các dòng đã kiểm tra. */
+export async function parseQuestionFile(file: File): Promise<ParsedImportRow[]> {
+  const required = IMPORT_COLUMNS.filter((c) => c !== 'slug_bai_hoc' && c !== 'giai_thich');
+  const rows = await readSheetRows(file, required, MAX_IMPORT_ROWS);
   // Dòng 1 là tiêu đề nên dữ liệu bắt đầu từ dòng 2 (giống số dòng trong Excel)
-  return raws.map((raw, i) => validateRawRow(raw, i + 2));
+  return rows.map((row, i) => validateRawRow(toRawRow(row), i + 2));
 }

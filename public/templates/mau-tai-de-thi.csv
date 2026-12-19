@@ -1,0 +1,3 @@
+﻿phan_thi,so_thu_tu,diem,ma_chu_de,slug_bai_hoc,loai_cau,muc_do,noi_dung,phuong_an_1,phuong_an_2,phuong_an_3,phuong_an_4,dap_an,giai_thich
+P1,1,0.25,12-B,,,Biết,Thiết bị nào sau đây dùng để kết nối các mạng máy tính khác nhau và định tuyến gói tin?,Switch,Router,Hub,Repeater,B,Router (bộ định tuyến) kết nối các mạng và chọn đường đi cho gói tin.
+P2,1,1,12-B,,,Hiểu,Một trường học lắp đặt mạng LAN cho các phòng máy. Xét các phát biểu sau:,Switch giúp các máy trong cùng mạng LAN trao đổi dữ liệu.,Muốn truy cập Internet thì không cần Router hay modem.,Có thể dùng Access Point để kết nối thiết bị không dây vào LAN.,Hub thông minh hơn Switch vì gửi dữ liệu đến đúng cổng nhận.,"Đ,S,Đ,S",a) Đúng. b) Sai: cần Router/modem. c) Đúng. d) Sai: Hub gửi đến mọi cổng.

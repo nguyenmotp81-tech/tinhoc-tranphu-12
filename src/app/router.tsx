@@ -16,6 +16,11 @@ import { TeacherDashboardPage } from '@/features/teacher/analytics/TeacherDashbo
 import { StudentsManagementPage } from '@/features/teacher/classes/StudentsManagementPage';
 import { CmsLibraryPage } from '@/features/teacher/cms/pages/CmsLibraryPage';
 import { QuestionBankPage } from '@/features/teacher/question-bank/pages/QuestionBankPage';
+import { TeacherExamDetailPage } from '@/features/teacher/exams/pages/TeacherExamDetailPage';
+import { TeacherExamsPage } from '@/features/teacher/exams/pages/TeacherExamsPage';
+import { ExamCenterPage } from '@/features/exams/pages/ExamCenterPage';
+import { ExamResultPage } from '@/features/exams/pages/ExamResultPage';
+import { ExamRoomPage } from '@/features/exams/pages/ExamRoomPage';
 
 export const router = createBrowserRouter([
   {
@@ -48,16 +53,9 @@ export const router = createBrowserRouter([
       { path: '/library', element: <LibraryPage /> },
       { path: '/library/:topicSlug/:lessonSlug', element: <LessonDetailPage /> },
       { path: '/practice', element: <PracticePage /> },
-      {
-        path: '/exams',
-        element: (
-          <ComingSoonPage
-            title="Đề thi Tốt nghiệp THPT & Phòng thi thử"
-            description="Phòng thi 50 phút chuẩn cấu trúc Bộ GD&ĐT chọn nhánh CS/ICT và tự động chấm điểm sẽ được triển khai sau khi hoàn thiện ngân hàng câu hỏi."
-            backTo="/dashboard"
-          />
-        ),
-      },
+      { path: '/exams', element: <ExamCenterPage /> },
+      { path: '/exams/attempt/:attemptId', element: <ExamRoomPage /> },
+      { path: '/exams/result/:attemptId', element: <ExamResultPage /> },
       {
         path: '/leaderboard',
         element: (
@@ -83,6 +81,8 @@ export const router = createBrowserRouter([
       { path: '/teacher/students', element: <StudentsManagementPage /> },
       { path: '/teacher/cms', element: <CmsLibraryPage /> },
       { path: '/teacher/questions', element: <QuestionBankPage /> },
+      { path: '/teacher/exams', element: <TeacherExamsPage /> },
+      { path: '/teacher/exams/:examId', element: <TeacherExamDetailPage /> },
     ],
   },
 

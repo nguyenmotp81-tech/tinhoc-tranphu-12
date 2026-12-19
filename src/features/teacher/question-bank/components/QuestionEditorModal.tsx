@@ -24,6 +24,8 @@ interface QuestionEditorModalProps {
   topics: CmsTopicWithLessons[];
   defaultTopicId: string | null;
   onClose: () => void;
+  /** Gọi sau khi lưu thành công (vd: thêm ngay câu mới vào đề thi). */
+  onSaved?: (questionId: string) => void;
 }
 
 const MCQ_KEYS = ['A', 'B', 'C', 'D'] as const;
@@ -38,6 +40,7 @@ export function QuestionEditorModal({
   topics,
   defaultTopicId,
   onClose,
+  onSaved,
 }: QuestionEditorModalProps) {
   const { toast } = useToast();
   const upsert = useUpsertBankQuestion();
@@ -120,7 +123,7 @@ export function QuestionEditorModal({
         : { a: tfCorrect[0], b: tfCorrect[1], c: tfCorrect[2], d: tfCorrect[3] };
 
     try {
-      await upsert.mutateAsync({
+      const savedId = await upsert.mutateAsync({
         id: question?.id ?? null,
         topicId,
         lessonId: lessonId || null,
@@ -133,6 +136,7 @@ export function QuestionEditorModal({
         isPublished,
       });
       toast({ variant: 'success', title: question ? 'Đã cập nhật câu hỏi' : 'Đã thêm câu hỏi mới' });
+      onSaved?.(savedId);
       onClose();
     } catch (err) {
       toast({ variant: 'error', title: 'Không thể lưu câu hỏi', description: getErrorMessage(err) });

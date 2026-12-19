@@ -21,7 +21,7 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'Trang chủ', icon: Home },
   { to: '/library', label: 'Lý thuyết', icon: BookOpen },
   { to: '/practice', label: 'Luyện tập', icon: Target },
-  { to: '/exams', label: 'Đề thi', icon: ClipboardCheck },
+  { to: '/exams', label: 'Chinh phục đề thi', short: 'Đề thi', icon: ClipboardCheck },
   { to: '/leaderboard', label: 'Xếp hạng', icon: Trophy },
   { to: '/profile', label: 'Hồ sơ', icon: UserCircle },
 ];
@@ -162,7 +162,7 @@ export function StudentLayout() {
               }
             >
               <item.icon className="h-5 w-5" />
-              <span>{item.label}</span>
+              <span>{item.short ?? item.label}</span>
             </NavLink>
           ))}
         </div>

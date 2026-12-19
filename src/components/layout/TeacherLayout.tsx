@@ -1,5 +1,6 @@
 import {
   BookMarked,
+  ClipboardList,
   Database,
   GraduationCap,
   LayoutDashboard,
@@ -28,8 +29,9 @@ interface NavEntry {
 const TEACHER_NAV: NavEntry[] = [
   { to: '/teacher', label: 'Tổng quan học sinh', icon: LayoutDashboard, end: true },
   { to: '/teacher/students', label: 'Quản lý học sinh', icon: Users },
-  { to: '/teacher/cms', label: 'Kho nội dung & Đề thi', icon: BookMarked },
+  { to: '/teacher/cms', label: 'Kho nội dung', icon: BookMarked },
   { to: '/teacher/questions', label: 'Ngân hàng câu hỏi', icon: Database },
+  { to: '/teacher/exams', label: 'Quản lý đề thi', icon: ClipboardList },
   { to: '/admin/users', label: 'Quản trị tài khoản', icon: Shield, adminOnly: true },
 ];
 
@@ -104,6 +106,14 @@ export function TeacherLayout() {
           >
             <GraduationCap className="h-4 w-4 shrink-0 text-amber-300" />
             <span>Xem giao diện học sinh</span>
+          </Link>
+          <Link
+            to="/exams"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-indigo-200 hover:bg-white/10 hover:text-white"
+          >
+            <ClipboardList className="h-4 w-4 shrink-0 text-amber-300" />
+            <span>Làm thử đề như học sinh</span>
           </Link>
         </div>
       </nav>

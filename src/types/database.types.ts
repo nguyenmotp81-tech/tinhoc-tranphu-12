@@ -677,6 +677,60 @@ export type Database = {
         Args: { p_rows: Json };
         Returns: Json;
       };
+      start_exam_attempt: {
+        Args: {
+          p_exam_id: string;
+          p_chosen_track: Database['public']['Enums']['study_track'];
+        };
+        Returns: string;
+      };
+      get_exam_attempt_questions: {
+        Args: { p_attempt_id: string };
+        Returns: Json;
+      };
+      save_exam_answer: {
+        Args: { p_attempt_id: string; p_question_id: string; p_selected_answer: Json | null };
+        Returns: Json;
+      };
+      submit_exam_attempt: {
+        Args: { p_attempt_id: string };
+        Returns: Json;
+      };
+      get_exam_attempt_review: {
+        Args: { p_attempt_id: string };
+        Returns: Json;
+      };
+      publish_exam: {
+        Args: { p_exam_id: string };
+        Returns: Json;
+      };
+      get_exam_catalog: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      get_my_exam_history: {
+        Args: { p_limit?: number };
+        Returns: Json;
+      };
+      teacher_import_exam_questions: {
+        Args: { p_exam_id: string; p_rows: Json };
+        Returns: Json;
+      };
+      teacher_assign_exam: {
+        Args: {
+          p_exam_id: string;
+          p_title: string;
+          p_description?: string;
+          p_due_at?: string | null;
+          p_class_name?: string | null;
+          p_student_ids?: string[] | null;
+        };
+        Returns: string;
+      };
+      get_exam_student_results: {
+        Args: { p_exam_id: string; p_class_name?: string | null };
+        Returns: Json;
+      };
       get_my_topic_mastery: {
         Args: Record<PropertyKey, never>;
         Returns: {
