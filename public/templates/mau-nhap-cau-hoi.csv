@@ -1,0 +1,14 @@
+﻿ma_chu_de,slug_bai_hoc,loai_cau,muc_do,noi_dung,phuong_an_1,phuong_an_2,phuong_an_3,phuong_an_4,dap_an,giai_thich
+10-F,,TN,Hiểu,"Cho đoạn chương trình:
+```python
+s = 0
+for i in range(1, 5):
+    s = s + i
+print(s)
+```
+Kết quả in ra màn hình là gì?",6,10,15,4,B,"Vòng lặp cộng i = 1, 2, 3, 4 nên s = 1 + 2 + 3 + 4 = 10."
+11-F,,TN,Biết,"Trong mô hình CSDL quan hệ, khóa chính (PRIMARY KEY) của một bảng có đặc điểm nào sau đây?",Có thể nhận giá trị trùng lặp,Xác định duy nhất mỗi bản ghi và không được để trống,Luôn là cột đầu tiên của bảng,Bắt buộc có kiểu số nguyên,B,Khóa chính dùng để phân biệt các bản ghi nên không trùng và không NULL; vị trí và kiểu dữ liệu không bắt buộc.
+12-F,,DS,Vận dụng,"Một bạn viết đoạn mã sau để làm trang giới thiệu câu lạc bộ:
+```html
+<a href=""https://thpttranphu.edu.vn"" target=""_blank"">Trang trường</a>
+```",Thẻ a tạo một siêu liên kết,Thuộc tính href chứa địa chỉ trang đích,"target=""_blank"" mở liên kết trong cùng tab hiện tại","Nội dung ""Trang trường"" là phần người dùng nhìn thấy để bấm vào","Đ,Đ,S,Đ","target=""_blank"" mở liên kết trong tab mới nên ý c sai; các ý còn lại đúng."

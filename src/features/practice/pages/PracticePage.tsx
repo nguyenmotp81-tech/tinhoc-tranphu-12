@@ -1,4 +1,4 @@
-import { BookOpen, Sparkles, Target } from 'lucide-react';
+import { BookOpen, Shuffle, Sparkles, Target } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -15,6 +15,7 @@ import {
 } from '@/lib/constants';
 import { getErrorMessage } from '@/lib/utils';
 import type { GradeLevel } from '@/types/domain';
+import { PracticeHistoryPanel } from '../components/PracticeHistoryPanel';
 import { TopicPracticeArena } from '../components/TopicPracticeArena';
 import { usePracticeTopics, useTopicQuestionCounts } from '../hooks/usePractice';
 
@@ -41,8 +42,10 @@ export function PracticePage() {
     }
   }, [selectedTopicId, visibleTopics, setSearchParams]);
 
-  const activeTopic =
-    (topics ?? []).find((t) => t.id === selectedTopicId) ?? visibleTopics[0] ?? null;
+  const isAllTopics = selectedTopicId === 'all';
+  const activeTopic = isAllTopics
+    ? null
+    : ((topics ?? []).find((t) => t.id === selectedTopicId) ?? visibleTopics[0] ?? null);
 
   const totalBankQuestions = Object.values(counts ?? {}).reduce((a, b) => a + b, 0);
 
@@ -115,6 +118,23 @@ export function PracticePage() {
                 </div>
 
                 <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setSearchParams({ topic: 'all' })}
+                    className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border p-3 text-left transition ${
+                      isAllTopics
+                        ? 'border-indigo-500 bg-indigo-50/90 ring-1 ring-indigo-300'
+                        : 'border-dashed border-indigo-300 bg-white hover:bg-indigo-50/60'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 text-xs font-bold text-indigo-800">
+                      <Shuffle className="h-4 w-4" />
+                      Luyện ngẫu nhiên tất cả chủ đề
+                    </span>
+                    <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                      {totalBankQuestions} câu
+                    </span>
+                  </button>
                   {visibleTopics.map((topic) => {
                     const isSelected = activeTopic?.id === topic.id;
                     const qCount = counts?.[topic.id] ?? 0;
@@ -160,10 +180,12 @@ export function PracticePage() {
                 </div>
               </CardContent>
             </Card>
+            <PracticeHistoryPanel topics={topics ?? []} />
           </aside>
 
           {/* Cột phải: Khu vực làm câu hỏi */}
           <main className="lg:col-span-8">
+            {isAllTopics && <TopicPracticeArena topicId={null} />}
             {activeTopic && (
               <TopicPracticeArena
                 topicId={activeTopic.id}

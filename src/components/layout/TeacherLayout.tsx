@@ -1,5 +1,6 @@
 import {
   BookMarked,
+  Database,
   GraduationCap,
   LayoutDashboard,
   LogOut,
@@ -28,6 +29,7 @@ const TEACHER_NAV: NavEntry[] = [
   { to: '/teacher', label: 'Tổng quan học sinh', icon: LayoutDashboard, end: true },
   { to: '/teacher/students', label: 'Quản lý học sinh', icon: Users },
   { to: '/teacher/cms', label: 'Kho nội dung & Đề thi', icon: BookMarked },
+  { to: '/teacher/questions', label: 'Ngân hàng câu hỏi', icon: Database },
   { to: '/admin/users', label: 'Quản trị tài khoản', icon: Shield, adminOnly: true },
 ];
 

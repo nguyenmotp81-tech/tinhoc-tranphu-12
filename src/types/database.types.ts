@@ -637,10 +637,12 @@ export type Database = {
           p_question_type?: Database['public']['Enums']['question_type'] | null;
           p_mode?: string;
           p_limit?: number;
+          p_code_language?: string | null;
         };
         Returns: {
           id: string;
           topic_id: string;
+          lesson_id: string | null;
           question_type: Database['public']['Enums']['question_type'];
           cognitive_level: Database['public']['Enums']['cognitive_level'];
           track: Database['public']['Enums']['topic_track'];
@@ -654,6 +656,25 @@ export type Database = {
           p_selected_answer: Json;
           p_time_spent_sec?: number;
         };
+        Returns: Json;
+      };
+      teacher_upsert_question: {
+        Args: {
+          p_id: string | null;
+          p_topic_id: string;
+          p_lesson_id: string | null;
+          p_question_type: Database['public']['Enums']['question_type'];
+          p_cognitive_level: Database['public']['Enums']['cognitive_level'];
+          p_content_md: string;
+          p_options: Json;
+          p_correct_answer: Json;
+          p_explanation_md: string;
+          p_is_published?: boolean;
+        };
+        Returns: string;
+      };
+      teacher_import_questions: {
+        Args: { p_rows: Json };
         Returns: Json;
       };
       get_my_topic_mastery: {

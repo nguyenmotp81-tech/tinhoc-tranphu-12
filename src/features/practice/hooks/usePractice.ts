@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { QuestionAnswer } from '@/types/domain';
 import {
+  fetchMyPracticeHistory,
   fetchPracticeQuestions,
   fetchPublishedTopics,
   fetchTopicQuestionCounts,
@@ -54,6 +55,17 @@ export function useSubmitPracticeAnswer() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
       void queryClient.invalidateQueries({ queryKey: ['student-dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['practice-history'] });
     },
+  });
+}
+
+export function useMyPracticeHistory() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['practice-history', user?.id],
+    enabled: Boolean(user?.id),
+    staleTime: 1000 * 30,
+    queryFn: () => fetchMyPracticeHistory(user!.id),
   });
 }

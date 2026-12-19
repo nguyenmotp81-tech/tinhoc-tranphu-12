@@ -35,6 +35,8 @@ export interface PracticeSubmitResponse {
   correct_answer: QuestionAnswer;
   explanation_md: string;
   xp_earned: number;
+  topic?: { id: string; code: string; title: string; slug: string } | null;
+  lesson?: { id: string; title: string; slug: string } | null;
 }
 
 export interface CompleteLessonResponse {

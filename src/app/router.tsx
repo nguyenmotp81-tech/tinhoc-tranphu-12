@@ -15,6 +15,7 @@ import { UserRoleManagerPage } from '@/features/teacher/admin/UserRoleManagerPag
 import { TeacherDashboardPage } from '@/features/teacher/analytics/TeacherDashboardPage';
 import { StudentsManagementPage } from '@/features/teacher/classes/StudentsManagementPage';
 import { CmsLibraryPage } from '@/features/teacher/cms/pages/CmsLibraryPage';
+import { QuestionBankPage } from '@/features/teacher/question-bank/pages/QuestionBankPage';
 
 export const router = createBrowserRouter([
   {
@@ -81,6 +82,7 @@ export const router = createBrowserRouter([
       { path: '/teacher', element: <TeacherDashboardPage /> },
       { path: '/teacher/students', element: <StudentsManagementPage /> },
       { path: '/teacher/cms', element: <CmsLibraryPage /> },
+      { path: '/teacher/questions', element: <QuestionBankPage /> },
     ],
   },
 

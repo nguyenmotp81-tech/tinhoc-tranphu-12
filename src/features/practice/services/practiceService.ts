@@ -10,10 +10,12 @@ import type {
 } from '@/types/domain';
 
 export type PracticeMode = 'random' | 'unanswered' | 'wrong_only';
+export type CodeLanguageFilter = 'any' | 'html' | 'css' | 'python' | 'sql';
 
 export interface PracticeQuestionItem {
   id: string;
   topic_id: string;
+  lesson_id: string | null;
   question_type: QuestionType;
   cognitive_level: CognitiveLevel;
   track: TopicTrack;
@@ -28,6 +30,7 @@ export interface PracticeFilterParams {
   questionType?: QuestionType | null;
   mode?: PracticeMode;
   limit?: number;
+  codeLanguage?: CodeLanguageFilter | null;
 }
 
 export async function fetchPracticeQuestions(
@@ -40,6 +43,7 @@ export async function fetchPracticeQuestions(
     p_question_type: params.questionType ?? null,
     p_mode: params.mode ?? 'random',
     p_limit: params.limit ?? 50,
+    p_code_language: params.codeLanguage ?? null,
   });
 
   if (error) throw new Error(error.message);
@@ -87,4 +91,31 @@ export async function submitPracticeQuestionAnswer(
 
   if (error) throw new Error(error.message);
   return data as unknown as PracticeSubmitResponse;
+}
+
+export interface PracticeHistoryItem {
+  id: string;
+  question_id: string;
+  topic_id: string;
+  is_correct: boolean;
+  score_ratio: number;
+  xp_earned: number;
+  time_spent_sec: number;
+  created_at: string;
+}
+
+/** Lịch sử luyện tập của chính học sinh (RLS + lọc user_id). */
+export async function fetchMyPracticeHistory(
+  userId: string,
+  limit = 200,
+): Promise<PracticeHistoryItem[]> {
+  const { data, error } = await supabase
+    .from('practice_attempts')
+    .select('id, question_id, topic_id, is_correct, score_ratio, xp_earned, time_spent_sec, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => ({ ...row, score_ratio: Number(row.score_ratio) }));
 }
