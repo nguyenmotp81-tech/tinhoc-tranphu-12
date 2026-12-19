@@ -1,0 +1,59 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import type { QuestionAnswer } from '@/types/domain';
+import {
+  fetchPracticeQuestions,
+  fetchPublishedTopics,
+  fetchTopicQuestionCounts,
+  submitPracticeQuestionAnswer,
+  type PracticeFilterParams,
+} from '../services/practiceService';
+
+export function useTopicPracticeQuestions(params: PracticeFilterParams, enabled = true) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['practice-questions', user?.id, params],
+    enabled: Boolean(user?.id) && enabled,
+    staleTime: 1000 * 60 * 3,
+    queryFn: () => fetchPracticeQuestions(params),
+  });
+}
+
+export function usePracticeTopics() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['practice-topics', user?.id],
+    enabled: Boolean(user?.id),
+    staleTime: 1000 * 60 * 5,
+    queryFn: fetchPublishedTopics,
+  });
+}
+
+export function useTopicQuestionCounts() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['topic-question-counts', user?.id],
+    enabled: Boolean(user?.id),
+    staleTime: 1000 * 60 * 5,
+    queryFn: fetchTopicQuestionCounts,
+  });
+}
+
+export function useSubmitPracticeAnswer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      questionId,
+      selectedAnswer,
+      timeSpentSec,
+    }: {
+      questionId: string;
+      selectedAnswer: QuestionAnswer;
+      timeSpentSec?: number;
+    }) => submitPracticeQuestionAnswer(questionId, selectedAnswer, timeSpentSec),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+      void queryClient.invalidateQueries({ queryKey: ['student-dashboard'] });
+    },
+  });
+}

@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ClipboardList,
   Clock,
   Search,
   Sparkles,
@@ -28,6 +29,7 @@ import {
 import { formatStudyDuration } from '@/lib/markdown';
 import { getErrorMessage } from '@/lib/utils';
 import type { GradeLevel, TopicTrack } from '@/types/domain';
+import { useTopicQuestionCounts } from '@/features/practice/hooks/usePractice';
 import { usePublishedLibrary, useSearchLessons } from '../hooks/useLibrary';
 
 type TrackFilter = 'my_track' | 'all' | TopicTrack;
@@ -41,6 +43,7 @@ export function LibraryPage() {
 
   const { data: topics, isLoading, error, refetch } = usePublishedLibrary();
   const { data: searchResults, isFetching: searching } = useSearchLessons(keyword);
+  const { data: topicQuestionCounts } = useTopicQuestionCounts();
 
   const userTrack = profile?.track ?? 'ict';
 
@@ -262,6 +265,15 @@ export function LibraryPage() {
                               Chủ đề {topic.code}
                             </Badge>
                             <Badge tone="slate">{TOPIC_TRACK_LABELS[topic.track]}</Badge>
+                            {(topicQuestionCounts?.[topic.id] ?? 0) > 0 && (
+                              <Link
+                                to={`/practice?topic=${topic.id}`}
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 transition hover:bg-amber-200"
+                              >
+                                <ClipboardList className="h-3 w-3" />
+                                Luyện {topicQuestionCounts?.[topic.id]} câu đề thi →
+                              </Link>
+                            )}
                           </div>
                           <h3 className="text-lg font-extrabold text-slate-900">{topic.title}</h3>
                           {topic.description && (

@@ -3,9 +3,11 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ClipboardList,
   Clock,
   Download,
   FileText,
+  HelpCircle,
   ListTree,
   Star,
   Zap,
@@ -21,6 +23,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { TOPIC_TRACK_LABELS } from '@/lib/constants';
 import { extractMarkdownToc, formatStudyDuration } from '@/lib/markdown';
 import { getErrorMessage } from '@/lib/utils';
+import { TopicPracticeArena } from '@/features/practice/components/TopicPracticeArena';
+import { useTopicQuestionCounts } from '@/features/practice/hooks/usePractice';
 import { LessonCheckQuiz } from '../components/LessonCheckQuiz';
 import { LessonNotesPanel } from '../components/LessonNotesPanel';
 import { useLessonDetail } from '../hooks/useLibrary';
@@ -31,6 +35,8 @@ export function LessonDetailPage() {
   const { data, isLoading, error, refetch } = useLessonDetail(topicSlug, lessonSlug);
 
   const [liveStudySec, setLiveStudySec] = useState(0);
+  const [practiceTab, setPracticeTab] = useState<'check' | 'provincial'>('check');
+  const { data: topicQuestionCounts } = useTopicQuestionCounts();
   const viewedLessonIdRef = useRef<string | null>(null);
   const pendingDeltaRef = useRef(0);
 
@@ -197,15 +203,54 @@ export function LessonDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Câu hỏi tự kiểm tra cuối bài */}
-          <LessonCheckQuiz
-            lessonId={lesson.id}
-            topicSlug={topic.slug}
-            lessonSlug={lesson.slug}
-            xpReward={lesson.xp_reward}
-            isCompleted={isCompleted}
-            questions={checkQuestions}
-          />
+          {/* Khu vực Kiểm tra nhanh cuối bài & Luyện 20+ câu hỏi đề thi các tỉnh */}
+          <div id="tu-kiem-tra" className="scroll-mt-24 space-y-3">
+            <div className="flex flex-wrap gap-2 rounded-2xl border border-indigo-100 bg-white p-1.5 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setPracticeTab('check')}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition cursor-pointer sm:text-sm ${
+                  practiceTab === 'check'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
+                }`}
+              >
+                <HelpCircle className="h-4 w-4" />
+                Kiểm tra nhanh cuối bài ({checkQuestions.length} câu)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPracticeTab('provincial')}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition cursor-pointer sm:text-sm ${
+                  practiceTab === 'provincial'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-blue-50 hover:text-blue-700'
+                }`}
+              >
+                <ClipboardList className="h-4 w-4" />
+                Luyện đề các tỉnh Chủ đề {topic.code} (
+                {topicQuestionCounts?.[topic.id] ?? checkQuestions.length} câu)
+              </button>
+            </div>
+
+            {practiceTab === 'check' ? (
+              <LessonCheckQuiz
+                lessonId={lesson.id}
+                topicSlug={topic.slug}
+                lessonSlug={lesson.slug}
+                xpReward={lesson.xp_reward}
+                isCompleted={isCompleted}
+                questions={checkQuestions}
+              />
+            ) : (
+              <TopicPracticeArena
+                topicId={topic.id}
+                topicCode={topic.code}
+                topicTitle={topic.title}
+                compactHeader
+              />
+            )}
+          </div>
 
           {/* Điều hướng Bài trước / Bài tiếp theo */}
           <div className="flex flex-col justify-between gap-3 sm:flex-row">

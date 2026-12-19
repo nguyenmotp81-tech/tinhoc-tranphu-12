@@ -1,0 +1,90 @@
+import { supabase } from '@/lib/supabase';
+import type { Json } from '@/types/database.types';
+import type {
+  CognitiveLevel,
+  PracticeSubmitResponse,
+  QuestionAnswer,
+  QuestionType,
+  TopicRow,
+  TopicTrack,
+} from '@/types/domain';
+
+export type PracticeMode = 'random' | 'unanswered' | 'wrong_only';
+
+export interface PracticeQuestionItem {
+  id: string;
+  topic_id: string;
+  question_type: QuestionType;
+  cognitive_level: CognitiveLevel;
+  track: TopicTrack;
+  content_md: string;
+  options: Json;
+}
+
+export interface PracticeFilterParams {
+  topicId?: string | null;
+  track?: TopicTrack | null;
+  cognitiveLevel?: CognitiveLevel | null;
+  questionType?: QuestionType | null;
+  mode?: PracticeMode;
+  limit?: number;
+}
+
+export async function fetchPracticeQuestions(
+  params: PracticeFilterParams,
+): Promise<PracticeQuestionItem[]> {
+  const { data, error } = await supabase.rpc('get_practice_questions', {
+    p_topic_id: params.topicId ?? null,
+    p_track: params.track ?? null,
+    p_cognitive_level: params.cognitiveLevel ?? null,
+    p_question_type: params.questionType ?? null,
+    p_mode: params.mode ?? 'random',
+    p_limit: params.limit ?? 50,
+  });
+
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function fetchPublishedTopics(): Promise<TopicRow[]> {
+  const { data, error } = await supabase
+    .from('topics')
+    .select('*')
+    .eq('is_published', true)
+    .order('order_index', { ascending: true })
+    .order('code', { ascending: true });
+
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function fetchTopicQuestionCounts(): Promise<Record<string, number>> {
+  const { data, error } = await supabase
+    .from('questions')
+    .select('topic_id')
+    .eq('is_published', true)
+    .eq('is_archived', false);
+
+  if (error) throw new Error(error.message);
+
+  const counts: Record<string, number> = {};
+  for (const row of data ?? []) {
+    counts[row.topic_id] = (counts[row.topic_id] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export async function submitPracticeQuestionAnswer(
+  questionId: string,
+  selectedAnswer: QuestionAnswer,
+  timeSpentSec = 0,
+): Promise<PracticeSubmitResponse> {
+  const { data, error } = await supabase.rpc('submit_practice_answer', {
+    p_question_id: questionId,
+    p_selected_answer: selectedAnswer as unknown as Json,
+    p_time_spent_sec: Math.max(0, Math.round(timeSpentSec)),
+  });
+
+  if (error) throw new Error(error.message);
+  return data as unknown as PracticeSubmitResponse;
+}

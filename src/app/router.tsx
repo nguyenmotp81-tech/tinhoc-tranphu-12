@@ -9,6 +9,7 @@ import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { ProfilePage } from '@/features/gamification/pages/ProfilePage';
 import { LessonDetailPage } from '@/features/library/pages/LessonDetailPage';
 import { LibraryPage } from '@/features/library/pages/LibraryPage';
+import { PracticePage } from '@/features/practice/pages/PracticePage';
 import { StudentDashboardPage } from '@/features/student-dashboard/pages/StudentDashboardPage';
 import { UserRoleManagerPage } from '@/features/teacher/admin/UserRoleManagerPage';
 import { TeacherDashboardPage } from '@/features/teacher/analytics/TeacherDashboardPage';
@@ -45,16 +46,7 @@ export const router = createBrowserRouter([
       { path: '/profile', element: <ProfilePage /> },
       { path: '/library', element: <LibraryPage /> },
       { path: '/library/:topicSlug/:lessonSlug', element: <LessonDetailPage /> },
-      {
-        path: '/practice',
-        element: (
-          <ComingSoonPage
-            title="Luyện tập theo chủ đề & mức độ"
-            description="Chế độ luyện tập trắc nghiệm nhiều lựa chọn và Đúng/Sai 4 ý kèm giải thích tức thì sẽ được mở ở Giai đoạn tiếp theo."
-            backTo="/dashboard"
-          />
-        ),
-      },
+      { path: '/practice', element: <PracticePage /> },
       {
         path: '/exams',
         element: (
