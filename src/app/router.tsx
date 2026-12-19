@@ -7,10 +7,13 @@ import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
 import { LandingPage } from '@/features/auth/pages/LandingPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { ProfilePage } from '@/features/gamification/pages/ProfilePage';
+import { LessonDetailPage } from '@/features/library/pages/LessonDetailPage';
+import { LibraryPage } from '@/features/library/pages/LibraryPage';
 import { StudentDashboardPage } from '@/features/student-dashboard/pages/StudentDashboardPage';
 import { UserRoleManagerPage } from '@/features/teacher/admin/UserRoleManagerPage';
 import { TeacherDashboardPage } from '@/features/teacher/analytics/TeacherDashboardPage';
 import { StudentsManagementPage } from '@/features/teacher/classes/StudentsManagementPage';
+import { CmsLibraryPage } from '@/features/teacher/cms/pages/CmsLibraryPage';
 
 export const router = createBrowserRouter([
   {
@@ -40,16 +43,8 @@ export const router = createBrowserRouter([
     children: [
       { path: '/dashboard', element: <StudentDashboardPage /> },
       { path: '/profile', element: <ProfilePage /> },
-      {
-        path: '/library',
-        element: (
-          <ComingSoonPage
-            title="Thư viện lý thuyết Tin học 12"
-            description="Kho bài học chuẩn CT GDPT 2018 (Markdown, mã nguồn HTML/CSS, hình ảnh & kiểm tra nhanh) sẽ được triển khai ở Giai đoạn 2 sau khi nền tảng vận hành ổn định."
-            backTo="/dashboard"
-          />
-        ),
-      },
+      { path: '/library', element: <LibraryPage /> },
+      { path: '/library/:topicSlug/:lessonSlug', element: <LessonDetailPage /> },
       {
         path: '/practice',
         element: (
@@ -93,17 +88,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/teacher', element: <TeacherDashboardPage /> },
       { path: '/teacher/students', element: <StudentsManagementPage /> },
-      {
-        path: '/teacher/cms',
-        element: (
-          <ComingSoonPage
-            title="Kho nội dung bài học, câu hỏi & đề thi"
-            description="Hệ thống quản trị chủ đề, bài học Markdown, ngân hàng câu hỏi và lắp ghép đề thi 10 điểm sẽ được triển khai ở Giai đoạn 2."
-            backTo="/teacher"
-            backLabel="Quay lại Dashboard giáo viên"
-          />
-        ),
-      },
+      { path: '/teacher/cms', element: <CmsLibraryPage /> },
     ],
   },
 

@@ -22,6 +22,7 @@ export default defineConfig({
           supabase: ['@supabase/supabase-js', '@tanstack/react-query'],
           forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
           spreadsheet: ['papaparse', 'read-excel-file'],
+          markdown: ['react-markdown', 'remark-gfm', 'rehype-highlight', 'highlight.js'],
         },
       },
     },

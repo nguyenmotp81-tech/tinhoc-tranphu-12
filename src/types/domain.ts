@@ -12,6 +12,34 @@ export type Profile = Database['public']['Tables']['profiles']['Row'];
 export type LevelInfo = Database['public']['Tables']['levels']['Row'];
 export type BadgeRow = Database['public']['Tables']['badges']['Row'];
 export type AuditLogRow = Database['public']['Tables']['audit_logs']['Row'];
+export type TopicRow = Database['public']['Tables']['topics']['Row'];
+export type LessonRow = Database['public']['Tables']['lessons']['Row'];
+export type LessonProgressRow = Database['public']['Tables']['lesson_progress']['Row'];
+export type LessonNoteRow = Database['public']['Tables']['lesson_notes']['Row'];
+export type QuestionRow = Database['public']['Tables']['questions']['Row'];
+export type QuestionKeyRow = Database['public']['Tables']['question_keys']['Row'];
+
+export interface LessonAttachment {
+  name: string;
+  url: string;
+  size: number;
+  mime_type: string;
+}
+
+export interface PracticeSubmitResponse {
+  attempt_id: string;
+  is_correct: boolean;
+  score_ratio: number;
+  correct_answer: QuestionAnswer;
+  explanation_md: string;
+  xp_earned: number;
+}
+
+export interface CompleteLessonResponse {
+  completed: boolean;
+  check_score: number;
+  xp_earned: number;
+}
 
 export interface McqOption {
   key: 'A' | 'B' | 'C' | 'D';

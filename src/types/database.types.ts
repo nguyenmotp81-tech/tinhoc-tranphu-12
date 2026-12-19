@@ -137,6 +137,8 @@ export type Database = {
           xp_reward: number;
           order_index: number;
           is_published: boolean;
+          is_key_lesson: boolean;
+          attachments: Json;
           created_by: string | null;
           created_at: string;
           updated_at: string;
@@ -152,6 +154,8 @@ export type Database = {
           xp_reward?: number;
           order_index?: number;
           is_published?: boolean;
+          is_key_lesson?: boolean;
+          attachments?: Json;
           created_by?: string | null;
         };
         Update: {
@@ -164,6 +168,8 @@ export type Database = {
           xp_reward?: number;
           order_index?: number;
           is_published?: boolean;
+          is_key_lesson?: boolean;
+          attachments?: Json;
         };
         Relationships: [
           {
@@ -182,11 +188,33 @@ export type Database = {
           lesson_id: string;
           status: Database['public']['Enums']['progress_status'];
           check_score: number | null;
+          study_seconds: number;
           completed_at: string | null;
           last_viewed_at: string;
         };
         Insert: never;
         Update: never;
+        Relationships: [];
+      };
+      lesson_notes: {
+        Row: {
+          id: string;
+          user_id: string;
+          lesson_id: string;
+          content: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          lesson_id: string;
+          content?: string;
+          updated_at?: string;
+        };
+        Update: {
+          content?: string;
+          updated_at?: string;
+        };
         Relationships: [];
       };
       questions: {
@@ -584,6 +612,26 @@ export type Database = {
       };
       claim_daily_mission: {
         Args: { p_user_mission_id: string };
+        Returns: Json;
+      };
+      mark_lesson_viewed: {
+        Args: { p_lesson_id: string };
+        Returns: undefined;
+      };
+      record_lesson_study_time: {
+        Args: { p_lesson_id: string; p_delta_seconds: number };
+        Returns: number;
+      };
+      complete_lesson: {
+        Args: { p_lesson_id: string };
+        Returns: Json;
+      };
+      submit_practice_answer: {
+        Args: {
+          p_question_id: string;
+          p_selected_answer: Json;
+          p_time_spent_sec?: number;
+        };
         Returns: Json;
       };
       get_my_topic_mastery: {
