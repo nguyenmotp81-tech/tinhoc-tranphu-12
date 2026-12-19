@@ -1,11 +1,11 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { ComingSoonPage } from '@/components/common/ComingSoonPage';
 import { StudentLayout } from '@/components/layout/StudentLayout';
 import { TeacherLayout } from '@/components/layout/TeacherLayout';
 import { RoleGuard } from '@/features/auth/components/RoleGuard';
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
 import { LandingPage } from '@/features/auth/pages/LandingPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { LeaderboardPage } from '@/features/gamification/pages/LeaderboardPage';
 import { ProfilePage } from '@/features/gamification/pages/ProfilePage';
 import { LessonDetailPage } from '@/features/library/pages/LessonDetailPage';
 import { LibraryPage } from '@/features/library/pages/LibraryPage';
@@ -13,6 +13,7 @@ import { PracticePage } from '@/features/practice/pages/PracticePage';
 import { StudentDashboardPage } from '@/features/student-dashboard/pages/StudentDashboardPage';
 import { UserRoleManagerPage } from '@/features/teacher/admin/UserRoleManagerPage';
 import { TeacherDashboardPage } from '@/features/teacher/analytics/TeacherDashboardPage';
+import { TeacherAssignmentsPage } from '@/features/teacher/assignments/pages/TeacherAssignmentsPage';
 import { StudentsManagementPage } from '@/features/teacher/classes/StudentsManagementPage';
 import { CmsLibraryPage } from '@/features/teacher/cms/pages/CmsLibraryPage';
 import { QuestionBankPage } from '@/features/teacher/question-bank/pages/QuestionBankPage';
@@ -56,16 +57,7 @@ export const router = createBrowserRouter([
       { path: '/exams', element: <ExamCenterPage /> },
       { path: '/exams/attempt/:attemptId', element: <ExamRoomPage /> },
       { path: '/exams/result/:attemptId', element: <ExamResultPage /> },
-      {
-        path: '/leaderboard',
-        element: (
-          <ComingSoonPage
-            title="Bảng xếp hạng học tập"
-            description="Bảng xếp hạng tuần và toàn thời gian theo lớp & toàn trường sẽ được kích hoạt cùng hệ thống luyện tập."
-            backTo="/dashboard"
-          />
-        ),
-      },
+      { path: '/leaderboard', element: <LeaderboardPage /> },
     ],
   },
 
@@ -79,6 +71,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/teacher', element: <TeacherDashboardPage /> },
       { path: '/teacher/students', element: <StudentsManagementPage /> },
+      { path: '/teacher/assignments', element: <TeacherAssignmentsPage /> },
       { path: '/teacher/cms', element: <CmsLibraryPage /> },
       { path: '/teacher/questions', element: <QuestionBankPage /> },
       { path: '/teacher/exams', element: <TeacherExamsPage /> },

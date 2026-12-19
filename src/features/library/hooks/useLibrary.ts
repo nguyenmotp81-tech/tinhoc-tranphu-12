@@ -56,6 +56,9 @@ export function useSubmitLessonCheck(topicSlug?: string, lessonSlug?: string) {
         qc.invalidateQueries({ queryKey: ['lesson-detail', undefined, topicSlug, lessonSlug], exact: false }),
         qc.invalidateQueries({ queryKey: ['daily-missions'] }),
         qc.invalidateQueries({ queryKey: ['my-topic-mastery'] }),
+        qc.invalidateQueries({ queryKey: ['student-home'] }),
+        qc.invalidateQueries({ queryKey: ['leaderboard'] }),
+        qc.invalidateQueries({ queryKey: ['my-badges'] }),
         refreshProfile(),
       ]);
     },
@@ -75,6 +78,8 @@ export function useCompleteLesson() {
         qc.invalidateQueries({ queryKey: ['daily-missions'] }),
         qc.invalidateQueries({ queryKey: ['my-topic-mastery'] }),
         qc.invalidateQueries({ queryKey: ['my-badges'] }),
+        qc.invalidateQueries({ queryKey: ['student-home'] }),
+        qc.invalidateQueries({ queryKey: ['leaderboard'] }),
         refreshProfile(),
       ]);
     },

@@ -42,3 +42,45 @@
 .code-scroll::-webkit-scrollbar-corner {
   background: #0d1117;
 }
+
+/* ---- Game hoá: nhân vật nhún nhảy, pháo giấy chúc mừng ---- */
+@keyframes companion-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.companion-bob {
+  animation: companion-bob 2.6s ease-in-out infinite;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(720deg); opacity: 0.9; }
+}
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confetti-fall var(--dur, 2.8s) cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+}
+
+@keyframes celebrate-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.celebrate-pop {
+  animation: celebrate-pop 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-bob,
+  .confetti-piece,
+  .celebrate-pop {
+    animation: none;
+  }
+  .confetti-piece {
+    display: none;
+  }
+}

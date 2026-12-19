@@ -38,6 +38,7 @@ export function useStartExamAttempt() {
 
 export function useSubmitExamAttempt() {
   const qc = useQueryClient();
+  const { refreshProfile } = useAuth();
   return useMutation({
     mutationFn: (attemptId: string) => submitExamAttempt(attemptId),
     onSuccess: () => {
@@ -45,6 +46,12 @@ export function useSubmitExamAttempt() {
       void qc.invalidateQueries({ queryKey: ['exam-history'] });
       void qc.invalidateQueries({ queryKey: ['profile'] });
       void qc.invalidateQueries({ queryKey: ['student-dashboard'] });
+      void qc.invalidateQueries({ queryKey: ['student-home'] });
+      void qc.invalidateQueries({ queryKey: ['daily-missions'] });
+      void qc.invalidateQueries({ queryKey: ['leaderboard'] });
+      void qc.invalidateQueries({ queryKey: ['my-badges'] });
+      void qc.invalidateQueries({ queryKey: ['my-topic-mastery'] });
+      void refreshProfile();
     },
   });
 }

@@ -1,4 +1,5 @@
-import { Archive, ArrowLeft, CheckCircle2, EyeOff, FilePlus2, Library, Pencil, Trash2, Upload } from 'lucide-react';
+import { Archive, ArrowLeft, CheckCircle2, EyeOff, FilePlus2, Library, Pencil, Sparkles, Trash2, Upload } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -12,8 +13,10 @@ import { EXAM_SECTION_LABELS, EXAM_TYPE_LABELS, formatScore } from '@/features/e
 import type { ExamSection } from '@/features/exams/services/examService';
 import { useCmsTopicsWithLessons } from '@/features/teacher/cms/hooks/useCms';
 import { QuestionEditorModal } from '@/features/teacher/question-bank/components/QuestionEditorModal';
+import type { BankQuestion } from '@/features/teacher/question-bank/services/questionBankService';
 import { getErrorMessage } from '@/lib/utils';
 import type { McqAnswer, TrueFalseAnswer } from '@/types/domain';
+import { AiExamImportModal } from '../components/AiExamImportModal';
 import { BankPickerModal } from '../components/BankPickerModal';
 import { ExamAssignTab } from '../components/ExamAssignTab';
 import { ExamFormModal } from '../components/ExamFormModal';
@@ -58,7 +61,10 @@ export function TeacherExamDetailPage() {
   const [editing, setEditing] = useState(false);
   const [pickerSection, setPickerSection] = useState<ExamSection | null>(null);
   const [newSection, setNewSection] = useState<ExamSection | null>(null);
+  const [editQuestion, setEditQuestion] = useState<BankQuestion | null>(null);
+  const queryClient = useQueryClient();
   const [importing, setImporting] = useState(false);
+  const [aiImporting, setAiImporting] = useState(false);
   const [publishErrors, setPublishErrors] = useState<PublishResult['errors']>([]);
 
   const exam = exams.data?.find((e) => e.id === examId);
@@ -211,6 +217,9 @@ export function TeacherExamDetailPage() {
               <Button size="sm" variant="outline" leftIcon={<Upload className="h-4 w-4" />} onClick={() => setImporting(true)}>
                 Tải đề từ Excel/CSV
               </Button>
+              <Button size="sm" leftIcon={<Sparkles className="h-4 w-4" />} onClick={() => setAiImporting(true)}>
+                Tải đề Word/PDF
+              </Button>
               <p className="self-center text-xs text-slate-500">
                 Cấu trúc chuẩn Bộ: 24 câu Phần I (0,25đ) + 2 câu Phần II chung + 2 câu KHMT + 2 câu THƯD (1đ/câu).
               </p>
@@ -252,6 +261,19 @@ export function TeacherExamDetailPage() {
                           </span>
                           <span className="text-xs text-slate-500">{formatScore(i.points)}đ</span>
                           {!i.key && <Badge tone="rose">Thiếu đáp án</Badge>}
+                          {!locked && (
+                            <button
+                              type="button"
+                              title="Sửa nội dung, chủ đề, mức độ, đáp án"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setEditQuestion({ ...i.question, question_keys: i.key });
+                              }}
+                              className="cursor-pointer rounded p-1 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </button>
+                          )}
                           {!locked && (
                             <button
                               type="button"
@@ -314,7 +336,20 @@ export function TeacherExamDetailPage() {
         onClose={() => setNewSection(null)}
         onSaved={handleNewQuestionSaved}
       />
+      {editQuestion && (
+        <QuestionEditorModal
+          open
+          question={editQuestion}
+          topics={topics.data ?? []}
+          defaultTopicId={null}
+          onClose={() => setEditQuestion(null)}
+          onSaved={() => void queryClient.invalidateQueries({ queryKey: ['teacher-exam-items', exam.id] })}
+        />
+      )}
       <ExamImportModal open={importing} examId={exam.id} onClose={() => setImporting(false)} />
+      {aiImporting && (
+        <AiExamImportModal open examId={exam.id} topics={topics.data ?? []} onClose={() => setAiImporting(false)} />
+      )}
     </div>
   );
 }

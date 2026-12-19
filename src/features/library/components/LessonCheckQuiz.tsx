@@ -11,6 +11,10 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { useToast } from '@/components/ui/useToast';
+import {
+  CelebrationOverlay,
+  type CelebrationPayload,
+} from '@/features/gamification/components/CelebrationOverlay';
 import { COGNITIVE_LEVEL_LABELS } from '@/lib/constants';
 import { getErrorMessage } from '@/lib/utils';
 import type {
@@ -56,6 +60,7 @@ export function LessonCheckQuiz({
   const [draftAnswers, setDraftAnswers] = useState<Record<string, QuestionAnswer>>({});
   const [feedbackMap, setFeedbackMap] = useState<Record<string, PracticeSubmitResponse>>({});
   const [submittingId, setSubmittingId] = useState<string | null>(null);
+  const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
 
   const totalCount = questions.length;
   const passedCount = questions.filter((q) => {
@@ -143,11 +148,20 @@ export function LessonCheckQuiz({
   const handleCompleteLesson = async () => {
     try {
       const res = await completeMutation.mutateAsync(lessonId);
-      toast({
-        variant: 'success',
-        title: res.xp_earned > 0 ? `Hoàn thành bài học! +${res.xp_earned} XP` : 'Đã ghi nhận hoàn thành bài học',
-        description: `Kết quả kiểm tra nhanh: ${res.check_score}%. Em có thể xem lại bài bất cứ lúc nào.`,
-      });
+      if (res.xp_earned > 0) {
+        setCelebration({
+          title: 'Hoàn thành bài lý thuyết!',
+          subtitle: `Kết quả kiểm tra nhanh đạt ${res.check_score}%. Em đã ghi thêm một cột mốc mới hôm nay!`,
+          xpEarned: res.xp_earned,
+          highlight: 'Tiến độ nhiệm vụ hằng ngày, chuỗi ngày học và huy hiệu của em đã được cập nhật.',
+        });
+      } else {
+        toast({
+          variant: 'success',
+          title: 'Đã ghi nhận hoàn thành bài học',
+          description: `Kết quả kiểm tra nhanh: ${res.check_score}%. Em có thể xem lại bài bất cứ lúc nào.`,
+        });
+      }
     } catch (err) {
       toast({
         variant: 'error',
@@ -158,7 +172,9 @@ export function LessonCheckQuiz({
   };
 
   return (
-    <Card id="tu-kiem-tra" className="scroll-mt-24 overflow-hidden border-indigo-200/80">
+    <>
+      <CelebrationOverlay data={celebration} onClose={() => setCelebration(null)} />
+      <Card id="tu-kiem-tra" className="scroll-mt-24 overflow-hidden border-indigo-200/80">
       <div className="h-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-amber-400" />
       <CardHeader className="flex-col gap-3 sm:flex-row sm:items-center">
         <div>
@@ -385,5 +401,6 @@ export function LessonCheckQuiz({
         </div>
       </CardContent>
     </Card>
+    </>
   );
 }

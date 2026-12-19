@@ -26,6 +26,7 @@ export type Database = {
           longest_streak: number;
           last_active_date: string | null;
           is_active: boolean;
+          companion: Database['public']['Enums']['companion_kind'];
           created_at: string;
           updated_at: string;
         };
@@ -45,6 +46,7 @@ export type Database = {
           longest_streak?: number;
           last_active_date?: string | null;
           is_active?: boolean;
+          companion?: Database['public']['Enums']['companion_kind'];
           created_at?: string;
           updated_at?: string;
         };
@@ -479,6 +481,7 @@ export type Database = {
           rule_type: string;
           rule_threshold: number;
           xp_bonus: number;
+          rule_params: Json;
         };
         Insert: {
           id?: string;
@@ -616,6 +619,18 @@ export type Database = {
       claim_daily_mission: {
         Args: { p_user_mission_id: string };
         Returns: Json;
+      };
+      get_student_home: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      get_leaderboard_v2: {
+        Args: { p_period?: string; p_scope?: string; p_limit?: number };
+        Returns: Json;
+      };
+      set_my_companion: {
+        Args: { p_companion: string };
+        Returns: string;
       };
       mark_lesson_viewed: {
         Args: { p_lesson_id: string };
@@ -813,6 +828,35 @@ export type Database = {
         Args: { p_exam_id?: string | null; p_class_name?: string | null };
         Returns: Json;
       };
+      get_teacher_analytics: {
+        Args: { p_class_name?: string | null };
+        Returns: Json;
+      };
+      get_student_detail_report: {
+        Args: { p_student_id: string };
+        Returns: Json;
+      };
+      teacher_create_assignment: {
+        Args: {
+          p_assignment_type: Database['public']['Enums']['assignment_type'];
+          p_target_id: string;
+          p_title: string;
+          p_description?: string;
+          p_target_count?: number;
+          p_due_at?: string | null;
+          p_class_name?: string | null;
+          p_student_ids?: string[] | null;
+        };
+        Returns: string;
+      };
+      get_teacher_assignments: {
+        Args: { p_class_name?: string | null };
+        Returns: Json;
+      };
+      teacher_get_assignment_detail: {
+        Args: { p_assignment_id: string };
+        Returns: Json;
+      };
       admin_search_users: {
         Args: {
           p_query?: string | null;
@@ -853,8 +897,17 @@ export type Database = {
       exam_type: 'official' | 'sample' | 'mock' | 'topic_test';
       exam_section: 'part1_mcq' | 'part2_common' | 'part2_cs' | 'part2_ict';
       attempt_status: 'in_progress' | 'submitted' | 'expired';
-      xp_source: 'lesson' | 'practice' | 'exam' | 'mission' | 'streak' | 'badge';
-      mission_action: 'complete_lesson' | 'answer_practice_correct' | 'submit_exam' | 'earn_xp';
+      xp_source: 'lesson' | 'practice' | 'exam' | 'mission' | 'streak' | 'badge' | 'progress' | 'assignment';
+      mission_action:
+        | 'complete_lesson'
+        | 'answer_practice_correct'
+        | 'submit_exam'
+        | 'earn_xp'
+        | 'answer_practice'
+        | 'review_wrong'
+        | 'complete_practice_set';
+      /** profiles.companion là text có CHECK (không phải ENUM trong CSDL) */
+      companion_kind: 'bit' | 'byte' | 'pixel' | 'code';
       assignment_type: 'lesson' | 'practice_topic' | 'exam';
       submission_status: 'pending' | 'in_progress' | 'completed' | 'late';
     };

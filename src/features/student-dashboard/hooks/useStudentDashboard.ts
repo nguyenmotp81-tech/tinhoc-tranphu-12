@@ -35,6 +35,9 @@ export function useClaimDailyMission() {
     onSuccess: async () => {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['daily-missions'] }),
+        qc.invalidateQueries({ queryKey: ['student-home'] }),
+        qc.invalidateQueries({ queryKey: ['leaderboard'] }),
+        qc.invalidateQueries({ queryKey: ['my-badges'] }),
         refreshProfile(),
       ]);
     },

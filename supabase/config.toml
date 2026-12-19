@@ -37,3 +37,6 @@ verify_jwt = true
 
 [functions.change-password]
 verify_jwt = true
+
+[functions.parse-exam-document]
+verify_jwt = true

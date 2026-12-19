@@ -1,5 +1,6 @@
 import {
   BookMarked,
+  CalendarCheck2,
   ClipboardList,
   Database,
   GraduationCap,
@@ -27,8 +28,9 @@ interface NavEntry {
 }
 
 const TEACHER_NAV: NavEntry[] = [
-  { to: '/teacher', label: 'Tổng quan học sinh', icon: LayoutDashboard, end: true },
-  { to: '/teacher/students', label: 'Quản lý học sinh', icon: Users },
+  { to: '/teacher', label: 'Tổng quan & Phân tích', icon: LayoutDashboard, end: true },
+  { to: '/teacher/students', label: 'Theo dõi học sinh', icon: Users },
+  { to: '/teacher/assignments', label: 'Giao nhiệm vụ', icon: CalendarCheck2 },
   { to: '/teacher/cms', label: 'Kho nội dung', icon: BookMarked },
   { to: '/teacher/questions', label: 'Ngân hàng câu hỏi', icon: Database },
   { to: '/teacher/exams', label: 'Quản lý đề thi', icon: ClipboardList },

@@ -42,14 +42,25 @@ export function getInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-export function exportToCsv(filename: string, headers: string[], rows: (string | number | boolean | null | undefined)[][]): void {
-  const escapeCell = (val: string | number | boolean | null | undefined): string => {
-    const str = val === null || val === undefined ? '' : String(val);
-    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-    return str;
-  };
+type CsvCell = string | number | boolean | null | undefined;
+
+/**
+ * Chuẩn hoá 1 ô CSV: chống chèn công thức Excel (ô chữ bắt đầu bằng = + - @ hoặc
+ * tab/CR được thêm dấu nháy đơn) và bọc ngoặc kép khi có , " xuống dòng.
+ */
+export function escapeCsvCell(val: CsvCell): string {
+  let str = val === null || val === undefined ? '' : String(val);
+  if (typeof val === 'string' && /^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export function exportToCsv(filename: string, headers: string[], rows: CsvCell[][]): void {
+  const escapeCell = escapeCsvCell;
 
   const lines = [
     headers.map(escapeCell).join(','),

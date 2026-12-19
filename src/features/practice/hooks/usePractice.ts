@@ -42,6 +42,7 @@ export function useTopicQuestionCounts() {
 
 export function useSubmitPracticeAnswer() {
   const queryClient = useQueryClient();
+  const { refreshProfile } = useAuth();
   return useMutation({
     mutationFn: ({
       questionId,
@@ -55,7 +56,13 @@ export function useSubmitPracticeAnswer() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
       void queryClient.invalidateQueries({ queryKey: ['student-dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['student-home'] });
+      void queryClient.invalidateQueries({ queryKey: ['daily-missions'] });
+      void queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['my-badges'] });
+      void queryClient.invalidateQueries({ queryKey: ['my-topic-mastery'] });
       void queryClient.invalidateQueries({ queryKey: ['practice-history'] });
+      void refreshProfile();
     },
   });
 }

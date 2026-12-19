@@ -1,11 +1,14 @@
 import {
-  AlertTriangle,
   ArrowRight,
   Award,
-  BarChart3,
+  BookCheck,
   BookOpen,
+  Download,
+  FileSpreadsheet,
+  Send,
   UserCheck,
   Users,
+  UserX,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -16,64 +19,132 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { ATTENTION_REASON_LABELS, TOPIC_TRACK_LABELS } from '@/lib/constants';
+import { useToast } from '@/components/ui/useToast';
+import { TOPIC_TRACK_LABELS } from '@/lib/constants';
 import { getErrorMessage } from '@/lib/utils';
+import { CreateAssignmentModal } from '../assignments/components/CreateAssignmentModal';
+import { StudentDetailDrawer } from '../classes/StudentDetailDrawer';
+import { useStudentsTopicStats } from '../hooks/useTeacher';
+import { useTeacherAnalytics } from '../hooks/useTeacherAnalytics';
 import {
-  useStudentsOverview,
-  useStudentsProgress,
-  useStudentsTopicStats,
-} from '../hooks/useTeacher';
+  exportStudentsReportCsv,
+  exportStudentsReportExcel,
+} from '../services/teacherExport';
+import { fetchStudentsProgress } from '../services/teacherService';
+import {
+  SupportSuggestionsPanel,
+  type AssignmentPreset,
+} from './components/SupportSuggestionsPanel';
+import { TeacherAnalyticsCharts } from './components/TeacherAnalyticsCharts';
 
 export function TeacherDashboardPage() {
+  const { toast } = useToast();
   const [classFilter, setClassFilter] = useState<string>('');
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const [assignPreset, setAssignPreset] = useState<AssignmentPreset | null>(null);
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [exporting, setExporting] = useState<'csv' | 'excel' | null>(null);
 
   const {
-    data: overview,
-    isLoading: loadingOverview,
-    error: overviewError,
-    refetch: refetchOverview,
-  } = useStudentsOverview(classFilter);
-  const { data: students, isLoading: loadingStudents } = useStudentsProgress(classFilter);
+    data: analytics,
+    isLoading: loadingAnalytics,
+    error: analyticsError,
+    refetch: refetchAnalytics,
+  } = useTeacherAnalytics(classFilter);
   const { data: topicStats, isLoading: loadingTopics } = useStudentsTopicStats(classFilter);
 
-  const attentionStudents = (students ?? []).filter(
-    (s) => s.needs_attention || s.must_change_password,
-  );
+  const summary = analytics?.summary;
 
-  if (overviewError) {
+  const openAssign = (preset?: AssignmentPreset) => {
+    setAssignPreset(preset ?? null);
+    setAssignOpen(true);
+  };
+
+  const handleExport = async (kind: 'csv' | 'excel') => {
+    setExporting(kind);
+    try {
+      const rows = await fetchStudentsProgress(classFilter, true);
+      const totalLessons = summary?.total_published_lessons ?? 0;
+      if (kind === 'excel') {
+        exportStudentsReportExcel(classFilter, rows, totalLessons, topicStats ?? []);
+        toast({
+          variant: 'success',
+          title: 'Đã xuất báo cáo Excel (.xls)',
+          description: 'Gồm trang tính Tiến độ học sinh và Kết quả theo chủ đề.',
+        });
+      } else {
+        exportStudentsReportCsv(classFilter, rows, totalLessons);
+        toast({
+          variant: 'success',
+          title: 'Đã xuất báo cáo CSV',
+          description: 'Tệp UTF-8 BOM mở chuẩn tiếng Việt trong Excel.',
+        });
+      }
+    } catch (err) {
+      toast({
+        variant: 'error',
+        title: 'Xuất báo cáo thất bại',
+        description: getErrorMessage(err),
+      });
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  if (analyticsError) {
     return (
       <ErrorState
-        message={getErrorMessage(overviewError)}
-        onRetry={() => void refetchOverview()}
+        message={getErrorMessage(analyticsError)}
+        onRetry={() => void refetchAnalytics()}
       />
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Header + lọc nhanh theo lớp học sinh tự khai báo */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      {assignOpen && (
+        <CreateAssignmentModal
+          open
+          preset={assignPreset}
+          onClose={() => {
+            setAssignOpen(false);
+            setAssignPreset(null);
+          }}
+        />
+      )}
+
+      <StudentDetailDrawer
+        studentId={selectedStudentId}
+        onClose={() => setSelectedStudentId(null)}
+        onAssignStudent={(preset) => {
+          setSelectedStudentId(null);
+          openAssign(preset);
+        }}
+      />
+
+      {/* Header + lọc theo lớp + xuất báo cáo + giao bài nhanh */}
+      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
           <p className="text-xs font-bold tracking-wider text-indigo-600 uppercase">
-            Dashboard Giáo viên
+            Dashboard Giáo viên — Dữ liệu thực tế
           </p>
           <h1 className="mt-1 text-2xl font-extrabold text-slate-900">
-            Tổng quan tiến trình học sinh
+            Tổng quan &amp; Phân tích ôn tập học sinh
           </h1>
           <p className="text-sm text-slate-500">
-            Theo dõi trực tiếp từng học sinh • Có thể lọc theo tên lớp học sinh tự khai báo
+            Theo dõi sát từng học sinh, phát hiện lỗ hổng kiến thức và giao nhiệm vụ ôn tập mục tiêu
           </p>
         </div>
 
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="w-52">
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="w-48">
             <Select
-              label="Lọc theo lớp khai báo"
+              label="Lọc theo lớp"
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
             >
               <option value="">Tất cả học sinh</option>
-              {(overview?.available_classes ?? []).map((clsName) => (
+              {(summary?.available_classes ?? []).map((clsName) => (
                 <option key={clsName} value={clsName}>
                   Lớp {clsName}
                 </option>
@@ -81,18 +152,40 @@ export function TeacherDashboardPage() {
               <option value="__UNSET__">Chưa khai báo lớp</option>
             </Select>
           </div>
-          <Link to="/teacher/students">
-            <Button variant="primary" rightIcon={<ArrowRight className="h-4 w-4" />}>
-              Quản lý học sinh
-            </Button>
-          </Link>
+          <Button
+            variant="outline"
+            size="sm"
+            isLoading={exporting === 'excel'}
+            leftIcon={<FileSpreadsheet className="h-4 w-4 text-emerald-600" />}
+            onClick={() => void handleExport('excel')}
+          >
+            Xuất Excel
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            isLoading={exporting === 'csv'}
+            leftIcon={<Download className="h-4 w-4" />}
+            onClick={() => void handleExport('csv')}
+          >
+            Xuất CSV
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            leftIcon={<Send className="h-4 w-4" />}
+            onClick={() => openAssign(classFilter && classFilter !== '__UNSET__' ? { className: classFilter } : undefined)}
+          >
+            Giao nhiệm vụ
+          </Button>
         </div>
       </div>
 
-      {/* 4 thẻ KPI chính */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {loadingOverview ? (
+      {/* 1. TỔNG QUAN — 5 thẻ KPI chính */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {loadingAnalytics ? (
           <>
+            <Skeleton className="h-28 w-full" />
             <Skeleton className="h-28 w-full" />
             <Skeleton className="h-28 w-full" />
             <Skeleton className="h-28 w-full" />
@@ -101,13 +194,13 @@ export function TeacherDashboardPage() {
         ) : (
           <>
             <Card>
-              <CardContent className="flex items-center justify-between">
+              <CardContent className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold text-slate-500">Tổng học sinh</p>
-                  <p className="mt-1 text-3xl font-extrabold text-slate-900">
-                    {overview?.student_count ?? 0}
+                  <p className="text-xs font-semibold text-slate-500">Tổng số học sinh</p>
+                  <p className="mt-1 text-2xl font-extrabold text-slate-900">
+                    {summary?.student_count ?? 0}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-slate-500">
                     {classFilter === '__UNSET__'
                       ? 'Chưa khai báo lớp'
                       : classFilter
@@ -115,57 +208,76 @@ export function TeacherDashboardPage() {
                         : 'Toàn hệ thống'}
                   </p>
                 </div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                  <Users className="h-6 w-6" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                  <Users className="h-5 w-5" />
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="flex items-center justify-between">
+              <CardContent className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold text-slate-500">Hoạt động tuần này</p>
-                  <p className="mt-1 text-3xl font-extrabold text-indigo-700">
-                    {overview?.active_this_week ?? 0}
+                  <p className="text-xs font-semibold text-slate-500">Đã tham gia học</p>
+                  <p className="mt-1 text-2xl font-extrabold text-emerald-600">
+                    {summary?.active_students_count ?? 0}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    / {overview?.student_count ?? 0} học sinh
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Tuần này: {summary?.active_this_week ?? 0} HS
                   </p>
                 </div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-                  <UserCheck className="h-6 w-6" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <UserCheck className="h-5 w-5" />
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="flex items-center justify-between">
+              <CardContent className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold text-slate-500">Điểm thi thử TB</p>
-                  <p className="mt-1 text-3xl font-extrabold text-amber-600">
-                    {overview?.avg_exam_score !== null && overview?.avg_exam_score !== undefined
-                      ? overview.avg_exam_score.toFixed(2)
+                  <p className="text-xs font-semibold text-slate-500">Học sinh chưa học</p>
+                  <p className="mt-1 text-2xl font-extrabold text-rose-600">
+                    {summary?.inactive_students_count ?? 0}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">Cần nhắc bắt đầu</p>
+                </div>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                  <UserX className="h-5 w-5" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">Bài học hoàn thành</p>
+                  <p className="mt-1 text-2xl font-extrabold text-indigo-700">
+                    {(summary?.total_lessons_completed ?? 0).toLocaleString('vi-VN')}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Trên {summary?.total_published_lessons ?? 0} bài lý thuyết
+                  </p>
+                </div>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <BookCheck className="h-5 w-5" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">Điểm trung bình</p>
+                  <p className="mt-1 text-2xl font-extrabold text-amber-600">
+                    {summary?.avg_exam_score !== null && summary?.avg_exam_score !== undefined
+                      ? summary.avg_exam_score.toFixed(2)
                       : '—'}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">Tính theo lượt làm đầu</p>
-                </div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-                  <Award className="h-6 w-6" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-semibold text-slate-500">Cần quan tâm</p>
-                  <p className="mt-1 text-3xl font-extrabold text-rose-600">
-                    {overview?.needs_attention_count ?? 0}
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Thang 10 (lượt đầu)
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">Ít hoạt động / điểm thấp</p>
                 </div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
-                  <AlertTriangle className="h-6 w-6" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                  <Award className="h-5 w-5" />
                 </div>
               </CardContent>
             </Card>
@@ -173,106 +285,105 @@ export function TeacherDashboardPage() {
         )}
       </div>
 
-      {/* 2 bảng phân tích gọn gàng */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
-          <CardHeader>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Học sinh cần quan tâm</h2>
-              <p className="text-xs text-slate-500">
-                Gồm học sinh chưa đổi mật khẩu ban đầu, ít hoạt động hoặc điểm thấp
-              </p>
+      {/* Tỷ lệ hoàn thành từng chủ đề */}
+      <Card>
+        <CardHeader className="flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Tỷ lệ hoàn thành từng chủ đề</h2>
+            <p className="text-xs text-slate-500">
+              Hiển thị tỷ lệ hoàn thành lý thuyết, độ chính xác luyện tập và độ chính xác trong đề thi của từng chủ đề
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link to="/teacher/students">
+              <Button variant="outline" size="sm" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Theo dõi từng học sinh
+              </Button>
+            </Link>
+            <Link to="/teacher/assignments">
+              <Button variant="outline" size="sm">
+                Quản lý nhiệm vụ
+              </Button>
+            </Link>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {loadingTopics ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
             </div>
-            <AlertTriangle className="h-5 w-5 text-amber-500" />
-          </CardHeader>
-          <CardContent>
-            {loadingStudents ? (
-              <div className="space-y-3">
-                <Skeleton className="h-14 w-full" />
-                <Skeleton className="h-14 w-full" />
-              </div>
-            ) : attentionStudents.length === 0 ? (
-              <EmptyState
-                icon={<UserCheck className="h-6 w-6" />}
-                title="Chưa có học sinh cần nhắc nhở"
-                description="Các học sinh đang học tập đều đặn hoặc chưa có tài khoản học sinh nào được cấp."
-              />
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {attentionStudents.slice(0, 6).map((st) => (
-                  <div
-                    key={st.student_id}
-                    className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-semibold text-slate-900">{st.full_name}</p>
-                        {st.class_name && <Badge tone="blue">{st.class_name}</Badge>}
-                      </div>
-                      <p className="text-xs text-slate-500">@{st.username}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {st.must_change_password && <Badge tone="gold">Chưa đổi MK đầu</Badge>}
-                      {st.attention_reasons.map((reason) => (
-                        <Badge key={reason} tone="rose">
-                          {ATTENTION_REASON_LABELS[reason] ?? reason}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-5">
-          <CardHeader>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Tình hình theo chủ đề</h2>
-              <p className="text-xs text-slate-500">Ưu tiên chủ đề học sinh còn yếu</p>
-            </div>
-            <BarChart3 className="h-5 w-5 text-indigo-600" />
-          </CardHeader>
-          <CardContent>
-            {loadingTopics ? (
-              <div className="space-y-3">
-                <Skeleton className="h-12 w-full" />
-                <Skeleton className="h-12 w-full" />
-              </div>
-            ) : !topicStats || topicStats.length === 0 ? (
-              <EmptyState
-                icon={<BookOpen className="h-6 w-6" />}
-                title="Chưa có dữ liệu chủ đề"
-                description="Thống kê theo chủ đề sẽ tự cập nhật khi học sinh bắt đầu học và luyện tập."
-              />
-            ) : (
-              <div className="space-y-3">
-                {topicStats.slice(0, 6).map((topic) => (
+          ) : !topicStats || topicStats.length === 0 ? (
+            <EmptyState
+              icon={<BookOpen className="h-6 w-6" />}
+              title="Chưa có dữ liệu chủ đề"
+              description="Thống kê từng chủ đề sẽ tự cập nhật khi học sinh bắt đầu học và luyện tập."
+            />
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {topicStats.map((topic) => {
+                const lessonRate = topic.lesson_completion_rate ?? 0;
+                return (
                   <div
                     key={topic.topic_id}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3"
+                    className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-indigo-700">
-                        Chủ đề {topic.code} • {TOPIC_TRACK_LABELS[topic.track]}
-                      </span>
-                      <span className="text-xs font-semibold text-slate-700">
-                        {topic.practice_accuracy !== null
-                          ? `${topic.practice_accuracy}% chính xác`
-                          : 'Chưa có lượt làm'}
+                      <Badge tone={topic.track === 'common' ? 'blue' : 'gold'}>
+                        {topic.code} • {TOPIC_TRACK_LABELS[topic.track]}
+                      </Badge>
+                      <span className="text-xs font-extrabold text-indigo-700">
+                        {topic.lesson_completion_rate !== null ? `${topic.lesson_completion_rate}%` : '0%'}
                       </span>
                     </div>
-                    <p className="mt-1 line-clamp-1 text-sm font-medium text-slate-900">
+                    <p className="mt-1.5 line-clamp-1 text-sm font-bold text-slate-900">
                       {topic.title}
                     </p>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600"
+                        style={{ width: `${Math.min(100, lessonRate)}%` }}
+                      />
+                    </div>
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+                      <span>
+                        Luyện tập:{' '}
+                        <strong className="text-slate-700">
+                          {topic.practice_accuracy !== null
+                            ? `${topic.practice_accuracy}% (${topic.practice_attempts})`
+                            : 'Chưa làm'}
+                        </strong>
+                      </span>
+                      <span>
+                        Thi:{' '}
+                        <strong className="text-slate-700">
+                          {topic.exam_accuracy !== null ? `${topic.exam_accuracy}%` : '—'}
+                        </strong>
+                      </span>
+                    </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* 3. PHÂN TÍCH KẾT QUẢ (4 biểu đồ Recharts thực tế) */}
+      <TeacherAnalyticsCharts
+        analytics={analytics}
+        topicStats={topicStats}
+        classFilter={classFilter}
+        isLoading={loadingAnalytics || loadingTopics}
+      />
+
+      {/* 4. GỢI Ý HỖ TRỢ TỰ ĐỘNG */}
+      <SupportSuggestionsPanel
+        groups={analytics?.support_groups}
+        onSelectStudent={(id) => setSelectedStudentId(id)}
+        onQuickAssign={(preset) => openAssign(preset)}
+      />
     </div>
   );
 }
