@@ -51,6 +51,18 @@ interface TopicPracticeArenaProps {
 
 const SESSION_SIZES = [10, 20, 30, 50] as const;
 
+/** Chỉ các chủ đề Mạng (12-B), Chủ đề F (10-F, 11-F, 12-F), F-ICT và F-CS mới có dạng câu Đúng/Sai theo ma trận đề TN THPT. */
+const TRUE_FALSE_TOPIC_CODES = new Set([
+  '12-B',
+  '10-F',
+  '11-F',
+  '12-F',
+  '11-F-ICT',
+  '12-F-ICT',
+  '11-F-CS',
+  '12-F-CS',
+]);
+
 const CODE_LANGUAGE_LABELS: Record<CodeLanguageFilter, string> = {
   any: 'Mọi đoạn mã',
   html: 'HTML',
@@ -113,16 +125,20 @@ export function TopicPracticeArena({
   const questionStartRef = useRef<number>(Date.now());
   const timeSpentRef = useRef<Record<string, number>>({});
 
+  const supportsTrueFalse = !topicCode || TRUE_FALSE_TOPIC_CODES.has(topicCode);
+  const effectiveQuestionType: QuestionType | 'all' =
+    !supportsTrueFalse && questionType === 'true_false_group' ? 'all' : questionType;
+
   const queryParams = useMemo(
     () => ({
       topicId,
       cognitiveLevel: cognitiveLevel === 'all' ? null : cognitiveLevel,
-      questionType: questionType === 'all' ? null : questionType,
+      questionType: effectiveQuestionType === 'all' ? null : effectiveQuestionType,
       codeLanguage: codeLanguage === 'all' ? null : codeLanguage,
       mode,
       limit: sessionSize,
     }),
-    [topicId, cognitiveLevel, questionType, codeLanguage, mode, sessionSize],
+    [topicId, cognitiveLevel, effectiveQuestionType, codeLanguage, mode, sessionSize],
   );
 
   const { data: questions, isLoading, isFetching, error, refetch } = useTopicPracticeQuestions(
@@ -381,13 +397,19 @@ export function TopicPracticeArena({
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Lọc dạng câu hỏi"
-              value={questionType}
+              value={effectiveQuestionType}
               onChange={(e) => setQuestionType(e.target.value as QuestionType | 'all')}
               className={filterSelectClass}
             >
-              <option value="all">Mọi dạng câu</option>
-              <option value="mcq">Trắc nghiệm 4 lựa chọn</option>
-              <option value="true_false_group">Đúng / Sai (4 ý)</option>
+              <option value="all">
+                {supportsTrueFalse ? 'Mọi dạng câu' : 'Trắc nghiệm 4 lựa chọn'}
+              </option>
+              {supportsTrueFalse && (
+                <>
+                  <option value="mcq">Trắc nghiệm 4 lựa chọn</option>
+                  <option value="true_false_group">Đúng / Sai (4 ý)</option>
+                </>
+              )}
             </select>
 
             <select
