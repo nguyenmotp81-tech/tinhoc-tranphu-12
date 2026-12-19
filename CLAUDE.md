@@ -12,6 +12,7 @@ Nền tảng EdTech ôn thi tốt nghiệp THPT môn Tin học lớp 12 (CT GDPT
 - **Stack:** Vite 6 + React 19 + TypeScript 5 (`strict`) + Tailwind CSS v4 + React Router v7 + TanStack Query v5 + React Hook Form + Zod + Supabase (PostgreSQL, Auth, RLS, RPC, Storage) + Vercel.
 - **Đặc thù nghiệp vụ Tin học 12 GDPT 2018:**
   - Phân nhóm nội dung: Phần chung (`common`), Khoa học máy tính (`cs`), Tin học ứng dụng (`ict`).
+  - Chủ đề gắn lớp `topics.grade_level` (10/11/12), mã dạng `<lớp>-<chủ đề>[-<nhánh>]` (vd `12-F`, `11-F-ICT`, `10-F`); thư viện nhóm theo lớp 12 → 11 → 10. Danh mục chủ đề do migration quản lý, không nạp trong `seed.sql`.
   - Mức độ nhận thức (`cognitive_level`): `biet`, `hieu`, `van_dung`.
   - Định dạng câu hỏi (`question_type`): `mcq` (4 phương án A–D, 0.25đ) và `true_false_group` (4 ý a–d, thang điểm Bộ GD&ĐT: đúng 1 ý `0.10`, 2 ý `0.25`, 3 ý `0.50`, 4 ý `1.00`).
   - Thời gian đề thi chuẩn: 50 phút, có tự động lưu nháp (`exam_attempt_answers`) và chọn nhánh Phần II (`cs` hoặc `ict`).
@@ -45,9 +46,10 @@ Nền tảng EdTech ôn thi tốt nghiệp THPT môn Tin học lớp 12 (CT GDPT
 - **Luồng dữ liệu qua RPC:** Đề thi chỉ xuất bản qua `publish_exam`; câu hỏi lượt thi đang làm tải qua `get_exam_attempt_questions`; câu luyện tập qua `get_practice_questions`; dashboard giáo viên qua nhóm `get_students_*` (`DATABASE_SCHEMA.md` mục 5.3, lọc tùy chọn theo `class_name` do học sinh khai báo). Không RPC nào trả định danh nội bộ dạng email; admin tìm tài khoản bằng `admin_search_users` (theo tên đăng nhập/họ tên).
 - **Lưu trữ thay vì xóa:** Câu hỏi/đề thi đã có lượt làm dùng `is_archived`, FK `RESTRICT`; không `CASCADE` từ nội dung sang kết quả học tập.
 - **RLS 100%:** Mọi bảng mới trong `public` phải bật `ROW LEVEL SECURITY` và có policy tương ứng với 3 vai trò (`student`, `teacher`, `admin`).
-- **Quyền riêng tư học sinh:** Không trả `email` trên bảng xếp hạng (`get_leaderboard`); học sinh chỉ xem dữ liệu học tập của chính mình; giáo viên theo dõi từng học sinh (có thể lọc theo `profiles.class_name` do học sinh tự khai báo, không cần bảng `classes`/`class_members`).
+- **Quyền riêng tư học sinh:** Không trả `email` trên bảng xếp hạng (`get_leaderboard`); học sinh chỉ xem dữ liệu học tập của chính mình; giáo viên theo dõi từng học sinh (có thể lọc theo `profiles.class_name` do học sinh tự khai báo, không cần bảng `classes`/`class_members`). Ghi chú cá nhân `lesson_notes` chỉ chủ sở hữu đọc/ghi; không tạo policy hay RPC cho `teacher`/`admin` đọc ghi chú học sinh.
 - **Chống XSS & rò rỉ khóa:** Không dùng `dangerouslySetInnerHTML`, không bật HTML thô trên `react-markdown`, không bao giờ đặt `SUPABASE_SERVICE_ROLE_KEY` vào mã frontend hay Git (chỉ đọc từ môi trường Edge Functions).
 - **Tài khoản do giáo viên cấp:** Không có tự đăng ký (`enable_signup = false`), không khôi phục mật khẩu qua email. Đăng nhập bằng tên đăng nhập + mật khẩu; không thu thập email; định danh nội bộ `<username>@<LOGIN_ID_DOMAIN>` không hiển thị. Vai trò chỉ đọc từ `app_metadata`. Không ghi mật khẩu vào bảng/log/`audit_logs`/tệp kết quả. Mọi RPC công khai gọi `private.assert_can_use()`.
+- **Học sinh chung & tài khoản giáo viên dùng chung:** Không phân quyền theo lớp (`class_name` chỉ để lọc). Giáo viên dùng chung 1 tài khoản `teacher` do admin cấp (có thể không bắt buộc đổi mật khẩu); giữ 1 tài khoản `admin` riêng (`DATABASE_SCHEMA.md` mục 9.7).
 - **Edge Functions (ngoại lệ đã duyệt):** Chỉ `provision-accounts`, `manage-account`, `change-password` (`DATABASE_SCHEMA.md` mục 9); không thêm Edge Function mới khi chưa được chủ dự án đồng ý.
 - **Múi giờ chuẩn:** Dùng `Asia/Ho_Chi_Minh` cho mọi tính toán ngày (streak, nhiệm vụ hằng ngày, bảng xếp hạng tuần).
 

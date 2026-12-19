@@ -94,6 +94,7 @@ export type Database = {
           slug: string;
           description: string;
           track: Database['public']['Enums']['topic_track'];
+          grade_level: number;
           icon: string | null;
           order_index: number;
           is_published: boolean;
@@ -108,6 +109,7 @@ export type Database = {
           slug: string;
           description?: string;
           track?: Database['public']['Enums']['topic_track'];
+          grade_level?: number;
           icon?: string | null;
           order_index?: number;
           is_published?: boolean;
@@ -119,6 +121,7 @@ export type Database = {
           slug?: string;
           description?: string;
           track?: Database['public']['Enums']['topic_track'];
+          grade_level?: number;
           icon?: string | null;
           order_index?: number;
           is_published?: boolean;

@@ -1,6 +1,6 @@
 -- ============================================================================
 -- supabase/seed.sql
--- Dữ liệu khởi tạo chuẩn (levels, badges, daily_mission_templates, topics GDPT 2018)
+-- Dữ liệu khởi tạo chuẩn (levels, badges, daily_mission_templates)
 -- KHÔNG seed tài khoản người dùng ở đây (xem DATABASE_SCHEMA.md mục 9.5)
 -- ============================================================================
 
@@ -63,19 +63,7 @@ ON CONFLICT (code) DO UPDATE SET
   xp_reward = EXCLUDED.xp_reward,
   is_active = EXCLUDED.is_active;
 
--- 4. Danh mục chủ đề chuẩn Tin học 12 GDPT 2018 (topics)
-INSERT INTO public.topics (code, title, slug, description, track, icon, order_index, is_published) VALUES
-  ('A',     'Máy tính và xã hội tri thức (Trí tuệ nhân tạo)',           'chu-de-a-tri-tue-nhan-tao',         'Giới thiệu Trí tuệ nhân tạo (AI), ứng dụng và cảnh báo an toàn trong xã hội tri thức.', 'common', 'brain',      1, true),
-  ('B',     'Mạng máy tính và Internet',                                 'chu-de-b-mang-may-tinh-internet',   'Thiết bị mạng, giao thức mạng, thực hành kết nối và chia sẻ tài nguyên mạng.',          'common', 'network',    2, true),
-  ('D',     'Đạo đức, pháp luật và văn hóa trong môi trường số',        'chu-de-d-dao-duc-moi-truong-so',    'Giữ gìn tính nhân văn, giao tiếp lịch sự và tuân thủ pháp luật trên không gian mạng.',  'common', 'shield',     3, true),
-  ('F',     'Giải quyết vấn đề với sự trợ giúp của máy tính (HTML & CSS)','chu-de-f-html-css',                 'Tạo trang web bằng HTML, định dạng bố cục và giao diện bằng CSS chuẩn GDPT 2018.',       'common', 'code',       4, true),
-  ('G',     'Hướng nghiệp với Tin học',                                  'chu-de-g-huong-nghiep-tin-hoc',     'Nhóm nghề dịch vụ và quản trị trong ngành Công nghệ thông tin.',                         'common', 'briefcase',  5, true),
-  ('CS-1',  'Định hướng Khoa học máy tính (Mạng nâng cao, Mô phỏng & AI)','chu-de-cs-khoa-hoc-may-tinh',       'Cấu trúc dữ liệu, mạng nâng cao, mô phỏng và học máy/khoa học dữ liệu cơ bản.',         'cs',     'cpu',        6, true),
-  ('ICT-1', 'Định hướng Tin học ứng dụng (Thiết bị số & Web nâng cao)', 'chu-de-ict-tin-hoc-ung-dung',       'Thực hành kết nối thiết bị số, bảo trì máy tính và tạo trang web bằng phần mềm.',       'ict',    'monitor',    7, true)
-ON CONFLICT (code) DO UPDATE SET
-  title = EXCLUDED.title,
-  description = EXCLUDED.description,
-  track = EXCLUDED.track,
-  icon = EXCLUDED.icon,
-  order_index = EXCLUDED.order_index,
-  is_published = EXCLUDED.is_published;
+-- 4. Danh mục chủ đề (topics) KHÔNG nạp ở đây: 11 chủ đề GDPT 2018 do migration
+--    0009_seed_gdpt2018_theory_library.sql tạo và 0010_topics_by_grade_level.sql
+--    phân loại theo lớp 10/11/12. (Supabase chạy seed.sql SAU các migration, nếu nạp
+--    chủ đề ở đây sẽ ghi đè/trùng với dữ liệu của migration.)

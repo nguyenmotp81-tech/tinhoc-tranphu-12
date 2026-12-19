@@ -22,9 +22,9 @@ import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/useToast';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TOPIC_TRACK_LABELS } from '@/lib/constants';
+import { GRADE_LEVEL_LABELS, GRADE_LEVELS, TOPIC_TRACK_LABELS, toGradeLevel } from '@/lib/constants';
 import { getErrorMessage } from '@/lib/utils';
-import type { LessonRow, TopicRow, TopicTrack } from '@/types/domain';
+import type { GradeLevel, LessonRow, TopicRow, TopicTrack } from '@/types/domain';
 import { LessonChecksManagerModal } from '../components/LessonChecksManagerModal';
 import { LessonEditorModal } from '../components/LessonEditorModal';
 import {
@@ -56,6 +56,7 @@ export function CmsLibraryPage() {
   const [topicTitle, setTopicTitle] = useState('');
   const [topicDesc, setTopicDesc] = useState('');
   const [topicTrack, setTopicTrack] = useState<TopicTrack>('common');
+  const [topicGrade, setTopicGrade] = useState<GradeLevel>(12);
 
   const [lessonModalOpen, setLessonModalOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<LessonRow | null>(null);
@@ -70,6 +71,7 @@ export function CmsLibraryPage() {
     setTopicTitle('');
     setTopicDesc('');
     setTopicTrack('common');
+    setTopicGrade(12);
     setTopicModalOpen(true);
   };
 
@@ -79,6 +81,7 @@ export function CmsLibraryPage() {
     setTopicTitle(t.title);
     setTopicDesc(t.description);
     setTopicTrack(t.track);
+    setTopicGrade(toGradeLevel(t.grade_level));
     setTopicModalOpen(true);
   };
 
@@ -99,6 +102,7 @@ export function CmsLibraryPage() {
             title: topicTitle.trim(),
             description: topicDesc.trim(),
             track: topicTrack,
+            grade_level: topicGrade,
           },
         });
         toast({ variant: 'success', title: 'Đã cập nhật chủ đề' });
@@ -108,6 +112,7 @@ export function CmsLibraryPage() {
           title: topicTitle,
           description: topicDesc,
           track: topicTrack,
+          grade_level: topicGrade,
           order_index: (topics?.length ?? 0) + 1,
           is_published: true,
           created_by: user.id,
@@ -271,7 +276,7 @@ export function CmsLibraryPage() {
                           {t.code}
                         </Badge>
                         <span className="text-[11px] font-medium text-slate-500">
-                          {TOPIC_TRACK_LABELS[t.track]}
+                          {GRADE_LEVEL_LABELS[toGradeLevel(t.grade_level)]} • {TOPIC_TRACK_LABELS[t.track]}
                         </span>
                         {!t.is_published && <Badge tone="slate">Đang ẩn</Badge>}
                       </div>
@@ -330,6 +335,7 @@ export function CmsLibraryPage() {
               </h2>
               {activeTopic && (
                 <p className="text-xs text-slate-500">
+                  {GRADE_LEVEL_LABELS[toGradeLevel(activeTopic.grade_level)]} •{' '}
                   {TOPIC_TRACK_LABELS[activeTopic.track]} • {activeTopic.lessons.length} bài học
                 </p>
               )}
@@ -490,13 +496,24 @@ export function CmsLibraryPage() {
         title={editingTopic ? 'Chỉnh sửa chủ đề' : 'Thêm chủ đề mới'}
       >
         <form onSubmit={(e) => void handleSaveTopic(e)} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-4">
             <Input
               label="Mã chủ đề"
-              placeholder="Vd: F, CS-1, ICT-1"
+              placeholder="Vd: 12-F, 11-F-ICT"
               value={topicCode}
               onChange={(e) => setTopicCode(e.target.value)}
             />
+            <Select
+              label="Lớp"
+              value={topicGrade}
+              onChange={(e) => setTopicGrade(toGradeLevel(Number(e.target.value)))}
+            >
+              {GRADE_LEVELS.map((grade) => (
+                <option key={grade} value={grade}>
+                  {GRADE_LEVEL_LABELS[grade]}
+                </option>
+              ))}
+            </Select>
             <div className="sm:col-span-2">
               <Select
                 label="Phân nhóm kiến thức"

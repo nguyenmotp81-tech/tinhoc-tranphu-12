@@ -10,7 +10,7 @@
 
 Trước khi chỉnh sửa hoặc tạo tính năng mới, agent **phải** đối chiếu các tài liệu sau và không được tự ý thay đổi kiến trúc khi chưa có sự đồng ý của chủ dự án:
 1. [`PROJECT_SPEC.md`](./PROJECT_SPEC.md): Phân tích yêu cầu, 8 chức năng chính, ngăn xếp công nghệ, cấu trúc thư mục, định tuyến, phân quyền & bảo mật dữ liệu học sinh.
-2. [`DATABASE_SCHEMA.md`](./DATABASE_SCHEMA.md): 13 ENUMs, sơ đồ ERD, 20 bảng dữ liệu (theo từng học sinh, `profiles.class_name`), chuẩn JSONB, chỉ mục, chính sách RLS, Storage buckets và các hàm RPC `SECURITY DEFINER`.
+2. [`DATABASE_SCHEMA.md`](./DATABASE_SCHEMA.md): 13 ENUMs, sơ đồ ERD, 21 bảng dữ liệu (theo từng học sinh, `profiles.class_name`; gồm `lesson_notes` riêng tư; chủ đề gắn lớp `topics.grade_level` 10/11/12, mã dạng `<lớp>-<chủ đề>[-<nhánh>]` như `12-F`, `11-F-ICT`, `10-F`; danh mục chủ đề do migration quản lý, không nạp trong `seed.sql`), chuẩn JSONB, chỉ mục, chính sách RLS, Storage buckets và các hàm RPC `SECURITY DEFINER`.
 3. [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md): Lộ trình 8 giai đoạn (Phase 0 -> Phase 7) và tiêu chí nghiệm thu của từng giai đoạn.
 
 ---
@@ -58,6 +58,7 @@ Trước khi chỉnh sửa hoặc tạo tính năng mới, agent **phải** đ�
    - Mọi bảng mới trong schema `public` **bắt buộc** phải có `ENABLE ROW LEVEL SECURITY` và policy rõ ràng trong cùng file migration.
    - Bảng xếp hạng (`get_leaderboard`) chỉ trả về dữ liệu tối thiểu (`display_name`, `avatar_url`, `class_name`, `level`, `xp`, `period_xp`) — **cấm** trả về `email` hoặc dữ liệu riêng tư.
    - Giáo viên truy cập dữ liệu học tập chi tiết của học sinh (`role = 'student'`) trong toàn trường, có thể lọc theo `profiles.class_name` do học sinh khai báo; hệ thống không chia bảng lớp học cố định (`classes` / `class_members`).
+   - Ghi chú cá nhân `lesson_notes` chỉ chủ sở hữu đọc/ghi (RLS `user_id = auth.uid()`); không tạo policy hay RPC cho `teacher`/`admin` đọc ghi chú học sinh.
 4. **Chống XSS & Bảo mật tệp:**
    - Không dùng `dangerouslySetInnerHTML`. Khi dùng `react-markdown`, không kích hoạt HTML thô chưa làm sạch.
    - Không bao giờ đưa `SUPABASE_SERVICE_ROLE_KEY` vào mã nguồn, file `.env` frontend (`VITE_*`), hoặc lịch sử Git. Khóa này chỉ được đọc từ biến môi trường bên trong Edge Functions.
@@ -67,6 +68,7 @@ Trước khi chỉnh sửa hoặc tạo tính năng mới, agent **phải** đ�
    - Vai trò chỉ đọc từ `app_metadata` (trigger `handle_new_user`); không bao giờ từ `user_metadata` hay dữ liệu client gửi.
    - Không ghi mật khẩu (kể cả mật khẩu ban đầu dùng chung) vào bảng, log, `audit_logs` hay tệp kết quả.
    - Mọi RPC công khai gọi `private.assert_can_use()` (chặn tài khoản bị khóa / chưa đổi mật khẩu ban đầu).
+   - Học sinh là học sinh chung của mọi giáo viên: không phân quyền theo lớp, `class_name` chỉ để lọc. Giáo viên dùng chung 1 tài khoản `teacher` do admin cấp (có thể không bắt buộc đổi mật khẩu); giữ 1 tài khoản `admin` riêng (`DATABASE_SCHEMA.md` mục 9.7).
 5. **Múi giờ chuẩn:**
    - Mọi tính toán nhiệm vụ hằng ngày, streak và bảng xếp hạng tuần sử dụng nhất quán múi giờ `Asia/Ho_Chi_Minh`.
 

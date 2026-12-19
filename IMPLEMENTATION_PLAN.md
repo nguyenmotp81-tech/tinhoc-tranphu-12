@@ -1,7 +1,7 @@
 # IMPLEMENTATION PLAN
 ## TRƯỜNG THPT TRẦN PHÚ - CHINH PHỤC KỲ THI TỐT NGHIỆP THPT MÔN TIN HỌC
 
-> **Phiên bản:** 1.4.0 (đồng bộ mô hình quản lý trực tiếp theo từng học sinh, học sinh tự khai báo `profiles.class_name`, bỏ `classes`/`class_members`)  
+> **Phiên bản:** 1.6.0 (chủ đề phân loại theo lớp — migration `0010`; thư viện lý thuyết chuyên sâu — migration `0008`–`0009`, 21 bảng; học sinh chung, lọc theo `profiles.class_name`; tài khoản giáo viên dùng chung)  
 > **Nguyên tắc triển khai:** Chia theo từng giai đoạn (Phase) độc lập, có tiêu chí nghiệm thu rõ ràng sau mỗi phase. Không nhảy cóc sang phase sau khi phase trước chưa vượt qua kiểm tra `typecheck`, `lint`, `build` và kiểm thử RLS.  
 > **Tài liệu tham chiếu:** `PROJECT_SPEC.md`, `DATABASE_SCHEMA.md`, `AGENTS.md`, `CLAUDE.md`
 
@@ -18,7 +18,7 @@
 | **Phase 4** | Luyện tập theo chủ đề & mức độ nhận thức (MCQ + Đúng/Sai) | 4–5 ngày |
 | **Phase 5** | Đề thi tốt nghiệp THPT, Phòng thi đếm ngược 50p, Chấm điểm & Xem lại bài | 5–6 ngày |
 | **Phase 6** | Gamification (XP, Cấp độ, Streak, Nhiệm vụ hằng ngày, Huy hiệu, BXH) & Student Dashboard | 4–5 ngày |
-| **Phase 7** | Dashboard Giáo viên, Quản lý lớp/Giao bài, CMS nội dung & Kiểm thử Production | 6–8 ngày |
+| **Phase 7** | Dashboard Giáo viên, Quản lý học sinh/Giao bài, CMS nội dung & Kiểm thử Production | 6–8 ngày |
 
 ---
 
@@ -45,20 +45,23 @@ Thiết lập nền móng mã nguồn sạch, thống nhất giữa local develo
 ## Phase 1: Cơ sở dữ liệu Supabase, RLS, RPC & Seed Data
 
 ### Mục tiêu
-Hoàn thiện toàn bộ cấu trúc 22 bảng, chỉ mục, chính sách RLS, Storage buckets và các hàm RPC chấm điểm/gamification ngay tại tầng PostgreSQL.
+Hoàn thiện toàn bộ cấu trúc 21 bảng (20 bảng ở `0001`–`0007` + `lesson_notes` ở `0008`), chỉ mục, chính sách RLS, Storage buckets và các hàm RPC chấm điểm/gamification ngay tại tầng PostgreSQL.
 
 ### Công việc chi tiết
 1. Khởi tạo thư mục `supabase/` và viết chuỗi migrations đánh số tuần tự:
-   - `0001_init_enums_and_core.sql`: tạo schema `private` + thu hồi quyền (`REVOKE ALL ON SCHEMA private ...`, `ALTER DEFAULT PRIVILEGES ... REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`), 13 ENUMs, bảng `levels`, `profiles`, `classes`, `class_members`, `audit_logs`, trigger `private.handle_new_user()` (đọc `app_metadata`), `private.guard_profile_sensitive_columns()`, `private.set_updated_at()`, hàm `private.assert_can_use()`. Bảng `profiles` có `username`, `must_change_password`; bảng `classes` không có `join_code`.
+   - `0001_init_enums_and_core.sql`: tạo schema `private` + thu hồi quyền (`REVOKE ALL ON SCHEMA private ...`, `ALTER DEFAULT PRIVILEGES ... REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`), 13 ENUMs, bảng `levels`, `profiles` (có `class_name`), `audit_logs`, trigger `private.handle_new_user()` (đọc `app_metadata`), `private.guard_profile_sensitive_columns()`, `private.set_updated_at()`, hàm `private.assert_can_use()`. Bảng `profiles` có `username`, `must_change_password`, `class_name` (nhãn lớp, không dùng để phân quyền); không có bảng lớp học.
    - `0002_curriculum_and_questions.sql`: `topics`, `lessons`, `lesson_progress`, `questions`, `question_keys`, `practice_attempts`.
    - `0003_exams_and_attempts.sql`: `exams`, `exam_questions`, `exam_attempts`, `exam_attempt_answers`.
    - `0004_gamification_and_assignments.sql`: `xp_logs`, `daily_mission_templates`, `user_daily_missions`, `badges`, `user_badges`, `assignments`, `assignment_submissions`.
-   - `0005_indexes_and_rls.sql`: Toàn bộ indexes, helper functions (`is_teacher_or_admin`, `is_admin`, `is_teacher_of_student`), bật RLS và tạo policy cho tất cả 22 bảng + 2 Storage buckets (`avatars`, `lesson-media`); quyền mức `GRANT` theo `DATABASE_SCHEMA.md` mục 6.1 (quyền theo cột trên `profiles`, thu hồi quyền ghi của client trên các bảng kết quả học tập); trigger `private.log_content_deletion()`, `private.guard_exam_publish()`, `private.guard_exam_questions()`.
+   - `0005_indexes_and_rls.sql`: Toàn bộ indexes, helper functions (`is_teacher_or_admin`, `is_admin`), bật RLS và tạo policy cho 20 bảng ban đầu + 2 Storage buckets (`avatars`, `lesson-media`); quyền mức `GRANT` theo `DATABASE_SCHEMA.md` mục 6.1 (quyền theo cột trên `profiles`, thu hồi quyền ghi của client trên các bảng kết quả học tập); trigger `private.log_content_deletion()`, `private.guard_exam_publish()`, `private.guard_exam_questions()`.
    - `0006_rpc_functions.sql`: Cài đặt hàm nội bộ `private.*` (cộng XP/cấp độ, streak, nhiệm vụ, huy hiệu, đồng bộ `assignment_submissions`) và các RPC công khai `SECURITY DEFINER` (`ensure_daily_missions`, `complete_lesson`, `submit_practice_answer`, `start_exam_attempt`, `save_exam_answer`, `submit_exam_attempt`, `get_exam_attempt_review`, `get_leaderboard`, `claim_daily_mission`, `admin_set_user_role`).
-   - `0007_read_rpcs_and_analytics.sql`: RPC đọc dữ liệu & quản trị (`mark_lesson_viewed`, `get_practice_questions`, `get_exam_attempt_questions`, `publish_exam`, `admin_search_users`, `get_my_topic_mastery`) và nhóm thống kê giáo viên (`get_class_overview`, `get_class_student_progress`, `get_class_topic_stats`, `get_class_exam_stats`). Có thể viết dần theo phase sử dụng, nhưng giữ đúng số thứ tự migration.
-   - Áp dụng cho mọi RPC ở `0006` và `0007`: mỗi RPC có `REVOKE ... FROM PUBLIC, anon` + `GRANT EXECUTE ... TO authenticated`, và gọi `private.assert_can_use()` ở đầu thân hàm.
+   - `0007_read_rpcs_and_analytics.sql`: RPC đọc dữ liệu & quản trị (`mark_lesson_viewed`, `get_practice_questions`, `get_exam_attempt_questions`, `publish_exam`, `admin_search_users`, `get_my_topic_mastery`) và nhóm thống kê giáo viên (`get_students_overview`, `get_students_progress`, `get_students_topic_stats`, `get_students_exam_stats`, lọc lớp tùy chọn). Có thể viết dần theo phase sử dụng, nhưng giữ đúng số thứ tự migration.
+   - `0008_theory_library_enhancements.sql` *(Giai đoạn 2, cùng Phase 3)*: `lessons.is_key_lesson`, `lessons.attachments`, `lesson_progress.study_seconds`, bảng `lesson_notes` (RLS chỉ chủ sở hữu), RPC `record_lesson_study_time`, mở rộng bucket `lesson-media` lên 15MB (ảnh + PDF/DOCX).
+   - `0009_seed_gdpt2018_theory_library.sql` *(Giai đoạn 2)*: nạp 11 chủ đề CT GDPT 2018 (7 chung, 2 ICT, 2 CS) kèm bài học mẫu và câu kiểm tra nhanh.
+   - `0010_topics_by_grade_level.sql`: thêm `topics.grade_level` (10/11/12) + chỉ mục; đổi mã 11 chủ đề sang dạng `<lớp>-<chủ đề>[-<nhánh>]`, bỏ phần "Kết nối thiết bị số" khỏi chủ đề ICT lớp 11; chạy lại an toàn.
+   - Áp dụng cho mọi RPC ở `0006`, `0007` và `0008`: mỗi RPC có `REVOKE ... FROM PUBLIC, anon` + `GRANT EXECUTE ... TO authenticated`, và gọi `private.assert_can_use()` ở đầu thân hàm.
    - `supabase/config.toml`: `enable_signup = false`, độ dài mật khẩu tối thiểu 8.
-2. Viết `supabase/seed.sql`: nạp danh mục 20 `levels`, 8+ `badges`, 4 `daily_mission_templates`, bộ chủ đề Tin học 12 GDPT 2018 và bộ dữ liệu mẫu để kiểm thử.
+2. Viết `supabase/seed.sql`: nạp danh mục 20 `levels`, 8+ `badges`, 4 `daily_mission_templates` và bộ dữ liệu mẫu để kiểm thử (danh mục 11 chủ đề GDPT 2018 nạp ở migration `0009`).
 3. Sinh tệp kiểu dữ liệu tự động `src/types/database.types.ts` và định nghĩa kiểu nghiệp vụ `src/types/domain.ts`.
 
 ### Tiêu chí nghiệm thu
@@ -87,18 +90,19 @@ Admin cấp được tài khoản giáo viên; giáo viên cấp được tài k
    - Trang giới thiệu `/` (Landing Page mang bản sắc Trường THPT Trần Phú).
    - `/login` (Tên đăng nhập + Mật khẩu; dòng nhắc "Quên mật khẩu? Liên hệ giáo viên bộ môn").
    - `/change-password` (bắt buộc khi `must_change_password = true`).
-   - `/profile` (sửa họ tên, tên hiển thị, chọn định hướng `CS`/`ICT`, đổi ảnh đại diện lên `avatars/{uid}/*`, đổi mật khẩu).
-   - `/teacher/classes` (tối thiểu: tạo lớp, xem danh sách học sinh) và `/teacher/classes/:classId/accounts` (tải tệp mẫu, tải tệp `.xlsx`/`.csv` lên, xem trước + lỗi từng dòng, nhập mật khẩu ban đầu, xem/tải kết quả từng dòng).
-   - Thao tác đặt lại mật khẩu, khóa/mở khóa trên danh sách học sinh của lớp.
-   - `/admin/users` (tối thiểu: cấp tài khoản giáo viên).
+   - `/profile` (sửa họ tên, tên hiển thị, tên lớp, chọn định hướng `CS`/`ICT`, đổi ảnh đại diện lên `avatars/{uid}/*`, đổi mật khẩu).
+   - `/teacher/students` (tối thiểu: danh sách toàn bộ học sinh, lọc theo lớp) và `/teacher/students/accounts` (tải tệp mẫu, tải tệp `.xlsx`/`.csv` lên, xem trước + lỗi từng dòng, nhập mật khẩu ban đầu, xem/tải kết quả từng dòng).
+   - Thao tác đặt lại mật khẩu, khóa/mở khóa trên danh sách học sinh.
+   - `/admin/users` (tối thiểu: cấp và đặt lại mật khẩu **tài khoản giáo viên dùng chung**, tùy chọn không bắt buộc đổi mật khẩu — `DATABASE_SCHEMA.md` mục 9.7).
 6. Tạo tệp mẫu `public/templates/mau-cap-tai-khoan.xlsx` và `.csv` (UTF-8 BOM).
 7. Xây dựng `RoleGuard` cho route bảo vệ (`student`, `teacher`, `admin`), chuyển mọi route về `/change-password` khi `must_change_password = true`.
 8. Xây dựng `StudentLayout` (Navbar + Sidebar responsive cho mobile/desktop) và `TeacherLayout` (khu vực quản trị riêng biệt cho giáo viên).
 
 ### Tiêu chí nghiệm thu
 - Không có trang/đường đăng ký; API đăng ký công khai bị tắt.
-- Giáo viên tải tệp mẫu 40 học sinh lên: tạo đủ tài khoản, gán đúng lớp, `role = 'student'`; dòng trùng tên đăng nhập hoặc sai định dạng được báo riêng và không làm dừng cả lô.
-- Giáo viên không cấp được tài khoản vào lớp không do mình phụ trách, không cấp được tài khoản `teacher`; không đặt lại mật khẩu được cho học sinh lớp khác.
+- Giáo viên tải tệp mẫu 40 học sinh lên: tạo đủ tài khoản, `class_name` đúng theo cột `lop` (chuẩn hóa chữ hoa), `role = 'student'`; dòng trùng tên đăng nhập hoặc sai định dạng được báo riêng và không làm dừng cả lô.
+- Tài khoản giáo viên cấp, đặt lại mật khẩu, khóa được mọi học sinh, nhưng không cấp được tài khoản `teacher` và không thao tác được tài khoản `teacher`/`admin`.
+- Admin tạo tài khoản giáo viên dùng chung với `require_password_change = false`: nhiều giáo viên đăng nhập cùng lúc được, không ai bị buộc đổi mật khẩu.
 - Học sinh đăng nhập bằng tên đăng nhập + mật khẩu ban đầu bị chuyển tới `/change-password`; sau khi đổi mới dùng được hệ thống; mật khẩu mới trùng mật khẩu cũ bị từ chối.
 - Không có mật khẩu nào xuất hiện trong `audit_logs`, log Edge Function hay tệp kết quả.
 - Tài khoản bị khóa không đăng nhập được.
@@ -114,18 +118,23 @@ Học sinh tra cứu, đọc bài học lý thuyết Tin học 12 theo chủ đ�
 ### Công việc chi tiết
 1. Cài đặt `react-markdown`, `remark-gfm`, `rehype-highlight` và xây dựng `MarkdownRenderer` an toàn chống XSS, hỗ trợ tô màu cú pháp HTML/CSS/Python/SQL và phóng to ảnh minh họa.
 2. Xây dựng trang `/library`:
-   - Bộ lọc theo định hướng (`Tất cả`, `Phần chung`, `Khoa học máy tính (CS)`, `Tin học ứng dụng (ICT)`), ô tìm kiếm từ khóa.
-   - Hiển thị danh sách chủ đề kèm thanh tiến độ hoàn thành (`đã học / tổng bài`).
+   - Nhóm chủ đề theo **Lớp 12 → 11 → 10**; bộ lọc theo lớp và theo định hướng (`Lộ trình của em`, `Phần chung`, `ICT`, `CS`, `Tất cả`), ô tìm kiếm từ khóa.
+   - Hiển thị danh sách chủ đề kèm thanh tiến độ hoàn thành (`đã học / tổng bài`), nhãn **Trọng tâm** (`is_key_lesson`) và thời gian đã học mỗi bài.
 3. Xây dựng trang `/library/:topicSlug/:lessonSlug`:
    - Gọi RPC `mark_lesson_viewed` một lần khi mở trang (ghi trạng thái *Đang học*).
    - Mục lục bài học cùng chủ đề (chuyển bài Trước / Sau).
-   - Nội dung bài học chi tiết + ví dụ + hình ảnh.
+   - Nội dung bài học chi tiết + ví dụ + hình ảnh + danh sách **tài liệu đính kèm** (`lessons.attachments`) để tải về.
+   - Đếm thời gian học: khi tab đang hiển thị, gọi định kỳ RPC `record_lesson_study_time` (mỗi lần ≤ 300 giây), dừng khi tab ẩn.
+   - Ô **ghi chú cá nhân** (`lesson_notes`, tự lưu, tối đa 10.000 ký tự).
    - Khu vực **Kiểm tra nhanh cuối bài** (`LessonCheckQuiz` chấm qua RPC `submit_practice_answer`).
    - Nút hoàn thành bài học gọi RPC `complete_lesson`, hiển thị thông báo nhận XP & tiến độ nhiệm vụ.
 
 ### Tiêu chí nghiệm thu
 - Nội dung Markdown hiển thị chuẩn bảng, code block, ảnh từ Storage trên cả máy tính và điện thoại.
 - Hoàn thành bài học lần đầu cộng XP đúng 1 lần; bấm lại lần sau không bị cộng trùng XP.
+- Thư viện hiển thị đúng 3 nhóm Lớp 12 (7 chủ đề), Lớp 11 (3), Lớp 10 (1); chọn "Lớp 11" chỉ còn chủ đề lớp 11; `UPDATE topics SET grade_level = 9` bị ràng buộc `CHECK` từ chối.
+- `record_lesson_study_time` với `p_delta_seconds = 100000` chỉ cộng tối đa 300 giây; học sinh không `UPDATE` trực tiếp được `study_seconds`.
+- Học sinh A không đọc/sửa được `lesson_notes` của học sinh B; tài khoản giáo viên cũng không đọc được ghi chú học sinh.
 - `complete_lesson` không nhận tham số điểm; gọi khi tỷ lệ đúng câu kiểm tra nhanh < 80% bị máy chủ từ chối (ví dụ bài có 5 câu: đúng 3 câu bị từ chối, đúng 4 câu được hoàn thành).
 
 ---
@@ -187,7 +196,7 @@ Tăng động lực học tập hằng ngày với hệ thống XP, Cấp độ,
 ### Công việc chi tiết
 1. Xây dựng trang tổng quan học sinh `/dashboard`:
    - Thẻ chào mừng: Cấp độ hiện tại, thanh XP lên cấp tiếp theo, `StreakBadge`.
-   - Khối **Nhiệm vụ từ giáo viên** (`assignments` của lớp sắp đến hạn / chưa làm).
+   - Khối **Nhiệm vụ từ giáo viên** (`assignments` giao cho lớp mình hoặc cho toàn bộ học sinh, sắp đến hạn / chưa làm).
    - Khối **Nhiệm vụ hằng ngày** (`ensure_daily_missions`, thanh tiến độ và nút "Nhận thưởng" gọi `claim_daily_mission`).
    - Biểu đồ độ thành thạo theo từng chủ đề (Recharts, dữ liệu từ RPC `get_my_topic_mastery`) & nút "Luyện ngay chủ đề yếu nhất".
    - Lịch sử đề thi thử gần đây.
@@ -206,27 +215,27 @@ Tăng động lực học tập hằng ngày với hệ thống XP, Cấp độ,
 ## Phase 7: Dashboard Giáo viên, CMS Nội dung & Triển khai Production
 
 ### Mục tiêu
-Cung cấp công cụ đầy đủ cho giáo viên quản trị nội dung, quản lý lớp, giao bài, theo dõi học sinh và đưa sản phẩm ra vận hành thực tế.
+Cung cấp công cụ đầy đủ cho giáo viên quản trị nội dung, quản lý học sinh, giao bài, theo dõi học sinh và đưa sản phẩm ra vận hành thực tế.
 
 ### Công việc chi tiết
-1. **Quản lý lớp & Giao nhiệm vụ (`/teacher/classes`, `/teacher/classes/:classId`):**
-   - Hoàn thiện quản lý lớp (sửa, lưu trữ lớp cuối năm học), xem/xóa học sinh khỏi lớp; admin chuyển học sinh giữa các lớp. (Cấp tài khoản đã làm ở Phase 2.)
-   - Tạo nhiệm vụ (`assignments`) gắn bài học / chủ đề luyện tập / đề thi kèm hạn nộp.
-   - Bảng tiến độ chi tiết từng học sinh trong lớp (RPC `get_class_student_progress`) + xuất báo cáo **CSV UTF-8 BOM** (gọi với `p_for_export = true` để ghi `audit_logs`).
+1. **Quản lý học sinh & Giao nhiệm vụ (`/teacher/students`, `/teacher/assignments`):**
+   - Hoàn thiện danh sách học sinh (lọc theo lớp, tìm theo tên, khóa tài khoản học sinh đã ra trường cuối năm học). (Cấp tài khoản đã làm ở Phase 2.)
+   - Tạo nhiệm vụ (`assignments`) cho một lớp (`target_class_name`) hoặc toàn bộ học sinh, gắn bài học / chủ đề luyện tập / đề thi kèm hạn nộp.
+   - Bảng tiến độ chi tiết từng học sinh (RPC `get_students_progress`, lọc lớp tùy chọn) + xuất báo cáo **CSV UTF-8 BOM** (gọi với `p_for_export = true` để ghi `audit_logs`).
 2. **Dashboard Giáo viên (`/teacher`):**
-   - Thẻ KPI tổng quan (số học sinh hoạt động tuần này, điểm trung bình đề thi thử, tỷ lệ hoàn thành nhiệm vụ) — RPC `get_class_overview`.
-   - Biểu đồ phổ điểm đề thi (`get_class_exam_stats`) & biểu đồ tỷ lệ trả lời đúng theo từng chủ đề (`get_class_topic_stats`) để phát hiện lỗ hổng kiến thức của lớp.
+   - Thẻ KPI tổng quan (số học sinh hoạt động tuần này, điểm trung bình đề thi thử, tỷ lệ hoàn thành nhiệm vụ) — RPC `get_students_overview`.
+   - Biểu đồ phổ điểm đề thi (`get_students_exam_stats`) & biểu đồ tỷ lệ trả lời đúng theo từng chủ đề (`get_students_topic_stats`) để phát hiện lỗ hổng kiến thức (toàn bộ hoặc theo lớp).
    - Danh sách "Học sinh cần quan tâm" (không đăng nhập >= 7 ngày, điểm trung bình < 5.0, trễ hạn nhiệm vụ).
 3. **Hệ thống quản trị nội dung CMS (`/teacher/cms/*`):**
    - CRUD **Chủ đề** (`topics`) + sắp xếp thứ tự + bật/tắt xuất bản.
-   - CRUD **Bài học** (`lessons`) + trình soạn thảo Markdown 2 cột (nhập & xem trước) + tải ảnh lên `lesson-media`.
+   - CRUD **Bài học** (`lessons`) + trình soạn thảo Markdown 2 cột (nhập & xem trước) + đánh dấu bài trọng tâm + tải ảnh và tài liệu PDF/DOCX (≤ 15MB) lên `lesson-media`, lưu vào `lessons.attachments`.
    - CRUD **Ngân hàng câu hỏi** (`questions` + `question_keys`) cho cả `mcq` và `true_false_group` + chức năng **Nhập hàng loạt từ JSON/CSV** có kiểm tra lỗi bằng Zod.
    - CRUD **Đề thi** (`exams` + `exam_questions`) + bộ chọn câu hỏi theo từng phần (`part1_mcq`, `part2_common`, `part2_cs`, `part2_ict`) + nút **Xuất bản** gọi RPC `publish_exam`, hiển thị danh sách lỗi theo mã (`STRUCTURE_INVALID`, `SECTION_TYPE_MISMATCH`, `TOTAL_SCORE_MISMATCH`, ...) bằng tiếng Việt; khóa chỉnh sửa danh sách câu khi đề đang xuất bản hoặc đã có lượt làm.
    - Thao tác **Lưu trữ / Khôi phục** (`is_archived`) cho câu hỏi và đề thi; nút Xóa chỉ khả dụng với nội dung chưa có lượt làm, hiển thị thông báo thân thiện khi bị FK `RESTRICT` chặn.
 4. **Quản trị người dùng (`/admin/users`):**
    - Giao diện cho `admin` tìm kiếm tài khoản (RPC `admin_search_users`, có phân trang) và phân quyền `student` / `teacher` (gọi `admin_set_user_role`) + xem bảng `audit_logs`.
 5. **Kiểm thử cuối & Go-Live trên Vercel:**
-   - Rà soát RLS security checklist toàn bộ 22 bảng.
+   - Rà soát RLS security checklist toàn bộ 21 bảng.
    - Kiểm thử Responsive (Desktop 1440px, Laptop 1280px, Mobile 375px).
    - Thiết lập Supabase Production Project, cấu hình biến môi trường Vercel, bật backup tự động và chạy smoke test toàn bộ 8 chức năng chính.
 
@@ -234,4 +243,4 @@ Cung cấp công cụ đầy đủ cho giáo viên quản trị nội dung, qu�
 - Giáo viên soạn mới được 1 bài học (có ảnh), nhập được bộ câu hỏi, lắp thành 1 đề thi 10 điểm, giao cho lớp 12A1; học sinh lớp 12A1 làm bài và nộp; Dashboard giáo viên hiển thị đúng điểm, biểu đồ và xuất được file CSV mở đẹp trên Excel.
 - 0 lỗi console, 0 lỗi TypeScript, 0 cảnh báo bảo mật RLS trên Supabase Security Advisor.
 - `publish_exam` từ chối đề thiếu câu, sai loại câu theo phần, thiếu đáp án hoặc tổng điểm một nhánh ≠ 10; cập nhật trực tiếp `exams.is_published = true` từ client bị trigger chặn.
-- Giáo viên gọi các RPC thống kê với lớp không do mình phụ trách bị từ chối; học sinh gọi `admin_search_users` bị từ chối; không RPC thống kê nào trả `email`.
+- Học sinh gọi các RPC thống kê `get_students_*` hoặc `admin_search_users` bị từ chối; học sinh chỉ thấy nhiệm vụ của lớp mình hoặc giao cho toàn bộ; không RPC thống kê nào trả `email`.

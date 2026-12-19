@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import type { Database, Json } from '@/types/database.types';
 import type {
   CognitiveLevel,
+  GradeLevel,
   LessonAttachment,
   LessonRow,
   QuestionAnswer,
@@ -57,6 +58,7 @@ export async function createTopic(input: {
   title: string;
   description: string;
   track: TopicTrack;
+  grade_level: GradeLevel;
   order_index: number;
   is_published: boolean;
   created_by: string;
@@ -73,6 +75,7 @@ export async function createTopic(input: {
       slug,
       description: input.description.trim(),
       track: input.track,
+      grade_level: input.grade_level,
       order_index: input.order_index,
       is_published: input.is_published,
       created_by: input.created_by,
@@ -91,6 +94,7 @@ export async function updateTopic(
     title: string;
     description: string;
     track: TopicTrack;
+    grade_level: GradeLevel;
     order_index: number;
     is_published: boolean;
   }>,

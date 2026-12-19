@@ -3,6 +3,8 @@ import type { Database } from './database.types';
 export type UserRole = Database['public']['Enums']['user_role'];
 export type StudyTrack = Database['public']['Enums']['study_track'];
 export type TopicTrack = Database['public']['Enums']['topic_track'];
+/** Lớp của chủ đề theo CT GDPT 2018 (cột topics.grade_level, CHECK 10/11/12). */
+export type GradeLevel = 10 | 11 | 12;
 export type QuestionType = Database['public']['Enums']['question_type'];
 export type CognitiveLevel = Database['public']['Enums']['cognitive_level'];
 export type AssignmentType = Database['public']['Enums']['assignment_type'];

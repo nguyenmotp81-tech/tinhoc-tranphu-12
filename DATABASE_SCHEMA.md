@@ -1,19 +1,23 @@
 # DATABASE SCHEMA (SUPABASE POSTGRESQL)
 ## TRƯỜNG THPT TRẦN PHÚ - CHINH PHỤC KỲ THI TỐT NGHIỆP THPT MÔN TIN HỌC
 
-> **Phiên bản:** 1.4.0  
+> **Phiên bản:** 1.6.0  
 > **Hệ quản trị:** Supabase PostgreSQL 15+  
 > **Nguyên tắc cốt lõi:** 100% bảng trong schema `public` bật Row Level Security (RLS); tách riêng đáp án (`question_keys`); chấm điểm & tính XP/cấp độ/huy hiệu bằng PostgreSQL RPC (`SECURITY DEFINER`); hàm nội bộ đặt trong schema `private` không công khai qua API.
 >
+> **Thay đổi 1.6.0 (phân loại chủ đề theo lớp, migration `0010`):** thêm `topics.grade_level smallint NOT NULL DEFAULT 12 CHECK (grade_level IN (10, 11, 12))` + chỉ mục `idx_topics_grade_order`; đổi mã chủ đề sang dạng `<lớp>-<chủ đề>[-<nhánh>]` (`A`→`12-A`, `B`→`12-B`, `D`→`12-D`, `F`→`12-F`, `G`→`12-G`, `ICT-2`→`12-F-ICT`, `CS-1`→`12-F-CS`, `CSDL`→`11-F`, `ICT-1`→`11-F-ICT`, `CS-2`→`11-F-CS`, `LT`→`10-F`), cập nhật tên/slug; tách chủ đề ICT-1 cũ, chỉ giữ phần thực hành CSDL (lớp 11), **bỏ** phần "Kết nối thiết bị số" theo quyết định của chủ dự án; `order_index` đánh liên tục lớp 12 → 11 → 10. `seed.sql` không còn nạp `topics` (tránh ghi đè dữ liệu migration vì Supabase chạy seed sau migration). Thư viện học sinh nhóm và lọc chủ đề theo lớp.
+>
+> **Thay đổi 1.5.0 (Giai đoạn 2 — Thư viện lý thuyết chuyên sâu, migration `0008`–`0009`):** thêm `lessons.is_key_lesson` (đánh dấu trọng tâm), `lessons.attachments` (tệp tài liệu PDF/DOCX), `lesson_progress.study_seconds` + RPC `record_lesson_study_time` (đếm thời gian học), bảng riêng tư `lesson_notes` (ghi chú cá nhân từng học sinh, bật RLS chỉ chủ sở hữu — **tổng cộng 21 bảng**), mở rộng bucket `lesson-media` lên 15MB hỗ trợ ảnh + PDF/DOCX; chuẩn hóa 11 chủ đề CT GDPT 2018 (7 Phần chung, 2 ICT, 2 CS — danh sách ở mục 8). Đã đưa đầy đủ vào thân tài liệu ở bản 1.5.0 này.
+>
+> **Thay đổi 1.4.1 (hoàn thiện 1.4.0 trong thân tài liệu + tài khoản giáo viên dùng chung):** học sinh là học sinh chung của mọi giáo viên — bỏ helper `is_teacher_of_student`, mọi quyền "giáo viên của học sinh" thành `is_teacher_or_admin()`; `assignments.teacher_id` đổi thành `created_by`; `get_leaderboard` lọc lớp bằng `class_name`; `class_name` lưu dạng chuẩn hóa chữ in hoa; tệp mẫu cấp tài khoản thêm cột tùy chọn `lop`; giáo viên dùng chung **1 tài khoản `teacher`** do admin cấp (mục 9.7), vẫn giữ 1 tài khoản `admin` riêng.
+>
 > **Thay đổi 1.4.0 (quản lý trực tiếp theo từng học sinh — đơn giản hóa lớp học):** bỏ 2 bảng `classes` và `class_members` (còn 20 bảng); thêm cột `profiles.class_name text NULL` để học sinh tự khai báo tên lớp học (vd `12A1`, cho phép tự sửa qua `GRANT UPDATE`); `assignments` dùng `target_class_name text NULL` (`NULL` = giao toàn khối 12); giáo viên quản lý và theo dõi trực tiếp từng học sinh (lọc tùy chọn theo `class_name`) qua nhóm RPC `get_students_overview`, `get_students_progress`, `get_students_topic_stats`, `get_students_exam_stats`; bỏ `class_id` trong `provision-accounts` và thêm trường `class_name` (tùy chọn).
 >
-> **Thay đổi 1.5.0 (Giai đoạn 2 — Thư viện lý thuyết chuyên sâu, migration `0008`–`0009`):** thêm `lessons.is_key_lesson` (đánh dấu trọng tâm), `lessons.attachments` (tệp tài liệu PDF/DOCX), `lesson_progress.study_seconds` + RPC `record_lesson_study_time` (đếm thời gian học), bảng riêng tư `lesson_notes` (ghi chú cá nhân từng học sinh, bật RLS chỉ chủ sở hữu), mở rộng bucket `lesson-media` lên 15MB hỗ trợ ảnh + PDF/DOCX; chuẩn hóa 11 chủ đề CT GDPT 2018 (7 Phần chung, 2 ICT, 2 CS).
->
-> **Thay đổi 1.1.0 (bản vá bảo mật thiết kế):** (1) tách hàm nội bộ sang schema `private` + thu hồi quyền `EXECUTE` mặc định; (2) chặn cột nhạy cảm của `profiles` bằng quyền theo cột + trigger `current_user`; (3) học sinh không ghi trực tiếp `exam_attempt_answers`, lưu nháp qua RPC `save_exam_answer`; (4) `submit_practice_answer` từ chối câu thuộc đề đang thi; (5) `complete_lesson` tự tính điểm kiểm tra nhanh tại máy chủ; (6) XP & huy hiệu điểm thi chỉ tính lượt làm đầu (`exam_attempts.attempt_number`); (7) lưu trữ (`is_archived`) thay vì xóa câu hỏi/đề thi, FK chuyển `RESTRICT`, trigger ghi `audit_logs` khi xóa nội dung. Quyết định nghiệp vụ: ngưỡng vượt qua kiểm tra nhanh ≥ 80%; câu hỏi đề thi vẫn dùng cho luyện tập ngoài thời gian thi.
+> **Thay đổi 1.3.0 (tài khoản do giáo viên cấp):** bỏ tự đăng ký và mã tham gia lớp (`classes.join_code`, RPC `join_class_by_code`); đăng nhập bằng **tên đăng nhập + mật khẩu** (`profiles.username`), không dùng email thật; cấp tài khoản hàng loạt từ tệp với mật khẩu ban đầu dùng chung + bắt buộc đổi ở lần đăng nhập đầu (`profiles.must_change_password`); 3 Supabase Edge Functions `provision-accounts`, `manage-account`, `change-password` (mục 9); hàm `private.assert_can_use()` chặn tài khoản bị khóa/chưa đổi mật khẩu gọi RPC.
 >
 > **Thay đổi 1.2.0 (bổ sung RPC còn thiếu):** `mark_lesson_viewed`, `get_practice_questions`, `get_exam_attempt_questions`, `publish_exam` (+ quy tắc kiểm tra cấu trúc đề, mục 5.4), `admin_search_users`, `get_my_topic_mastery`, nhóm RPC thống kê giáo viên (`get_class_overview`, `get_class_student_progress`, `get_class_topic_stats`, `get_class_exam_stats`, mục 5.3); trigger `guard_exam_publish`, `guard_exam_questions`; ràng buộc `UNIQUE (exam_id, section, order_index)` trên `exam_questions`. Đã xác nhận: Phần I chỉ gồm nội dung chung.
 >
-> **Thay đổi 1.3.0 (tài khoản do giáo viên cấp):** bỏ tự đăng ký và mã tham gia lớp (`classes.join_code`, RPC `join_class_by_code`); đăng nhập bằng **tên đăng nhập + mật khẩu** (`profiles.username`), không dùng email thật; cấp tài khoản hàng loạt từ tệp với mật khẩu ban đầu dùng chung + bắt buộc đổi ở lần đăng nhập đầu (`profiles.must_change_password`); 3 Supabase Edge Functions `provision-accounts`, `manage-account`, `change-password` (mục 9); hàm `private.assert_can_use()` chặn tài khoản bị khóa/chưa đổi mật khẩu gọi RPC.
+> **Thay đổi 1.1.0 (bản vá bảo mật thiết kế):** (1) tách hàm nội bộ sang schema `private` + thu hồi quyền `EXECUTE` mặc định; (2) chặn cột nhạy cảm của `profiles` bằng quyền theo cột + trigger `current_user`; (3) học sinh không ghi trực tiếp `exam_attempt_answers`, lưu nháp qua RPC `save_exam_answer`; (4) `submit_practice_answer` từ chối câu thuộc đề đang thi; (5) `complete_lesson` tự tính điểm kiểm tra nhanh tại máy chủ; (6) XP & huy hiệu điểm thi chỉ tính lượt làm đầu (`exam_attempts.attempt_number`); (7) lưu trữ (`is_archived`) thay vì xóa câu hỏi/đề thi, FK chuyển `RESTRICT`, trigger ghi `audit_logs` khi xóa nội dung. Quyết định nghiệp vụ: ngưỡng vượt qua kiểm tra nhanh ≥ 80%; câu hỏi đề thi vẫn dùng cho luyện tập ngoài thời gian thi.
 
 ---
 
@@ -43,13 +47,11 @@ Tất cả ENUM được định nghĩa trong migration đầu tiên (`supabase/
 
 ```mermaid
 erDiagram
-    PROFILES ||--o{ CLASSES : manages
-    CLASSES ||--o{ CLASS_MEMBERS : has
-    PROFILES ||--o{ CLASS_MEMBERS : joins
-
     TOPICS ||--o{ LESSONS : contains
     PROFILES ||--o{ LESSON_PROGRESS : tracks
     LESSONS ||--o{ LESSON_PROGRESS : measured_by
+    PROFILES ||--o{ LESSON_NOTES : writes
+    LESSONS ||--o{ LESSON_NOTES : annotated_by
 
     TOPICS ||--o{ QUESTIONS : classifies
     LESSONS ||--o{ QUESTIONS : checks
@@ -71,8 +73,7 @@ erDiagram
     BADGES ||--o{ USER_BADGES : awarded_as
     PROFILES ||--o{ USER_BADGES : unlocks
 
-    CLASSES ||--o{ ASSIGNMENTS : receives
-    PROFILES ||--o{ ASSIGNMENTS : assigns
+    PROFILES ||--o{ ASSIGNMENTS : creates
     ASSIGNMENTS ||--o{ ASSIGNMENT_SUBMISSIONS : tracks
     PROFILES ||--o{ ASSIGNMENT_SUBMISSIONS : submits
     PROFILES ||--o{ AUDIT_LOGS : performs
@@ -80,9 +81,11 @@ erDiagram
 
 ---
 
-## 3. Chi tiết thiết kế 22 bảng dữ liệu
+## 3. Chi tiết thiết kế 21 bảng dữ liệu
 
-### Nhóm 1: Người dùng & Lớp học
+> Không có bảng lớp học: học sinh là học sinh chung của mọi giáo viên; "lớp" chỉ là nhãn `profiles.class_name` dùng để lọc báo cáo, giao nhiệm vụ và xếp hạng cùng lớp.
+
+### Nhóm 1: Người dùng
 
 #### 1. `profiles`
 Mở rộng 1-1 từ `auth.users`.
@@ -91,7 +94,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `id` | `uuid` | `PK, FK -> auth.users(id) ON DELETE CASCADE` | ID người dùng |
 | `full_name` | `text` | `NOT NULL` | Họ và tên đầy đủ |
 | `display_name` | `text` | `NOT NULL` | Tên hiển thị trên giao diện & bảng xếp hạng |
-| `class_name` | `text` | `NULL CHECK (class_name IS NULL OR length(trim(class_name)) <= 32)` | Tên lớp học sinh tự khai báo (vd: `12A1`, `12A2`), dùng để lọc báo cáo & xếp hạng cùng lớp |
+| `class_name` | `text` | `NULL CHECK (class_name IS NULL OR (class_name = upper(btrim(class_name)) AND length(class_name) BETWEEN 1 AND 32))` | Tên lớp (vd: `12A1`), lưu dạng chuẩn hóa chữ in hoa, không khoảng trắng thừa (frontend/Edge Function chuẩn hóa trước khi ghi). Lấy từ cột `lop` khi cấp tài khoản; học sinh có thể tự sửa. Dùng để lọc báo cáo, giao nhiệm vụ & xếp hạng cùng lớp — **không** dùng để phân quyền |
 | `username` | `text` | `UNIQUE NOT NULL CHECK (username ~ '^[a-z0-9._]{3,32}$')` | Tên đăng nhập (chữ thường, số, `.`, `_`), do giáo viên/admin cấp; không tự đổi được |
 | `must_change_password` | `boolean` | `NOT NULL DEFAULT true` | Bắt buộc đổi mật khẩu ở lần đăng nhập tiếp theo (bật khi cấp mới hoặc khi giáo viên đặt lại mật khẩu; chỉ Edge Function `change-password` tắt) |
 | `avatar_url` | `text` | `NULL` | Đường dẫn ảnh đại diện trong Storage |
@@ -106,39 +109,20 @@ Mở rộng 1-1 từ `auth.users`.
 | `created_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm tạo |
 | `updated_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm cập nhật |
 
-#### 2. `classes`
-| Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
-| :--- | :--- | :--- | :--- |
-| `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID lớp học |
-| `name` | `text` | `NOT NULL` | Tên lớp (vd: `12A1`, `12A2`) |
-| `school_year` | `text` | `NOT NULL` | Năm học (vd: `2026-2027`) |
-| `teacher_id` | `uuid` | `NOT NULL FK -> profiles(id)` | Giáo viên phụ trách lớp |
-| `is_archived` | `boolean` | `NOT NULL DEFAULT false` | Lưu trữ khi kết thúc năm học |
-| `created_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm tạo |
-| `updated_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm cập nhật |
-
-#### 3. `class_members`
-| Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
-| :--- | :--- | :--- | :--- |
-| `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID thành viên |
-| `class_id` | `uuid` | `NOT NULL FK -> classes(id) ON DELETE CASCADE` | ID lớp |
-| `student_id` | `uuid` | `NOT NULL FK -> profiles(id) ON DELETE CASCADE` | ID học sinh |
-| `joined_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm vào lớp |
-| *Ràng buộc* | | `UNIQUE (class_id, student_id)` | Không trùng học sinh trong cùng lớp |
-
 ---
 
 ### Nhóm 2: Thư viện Lý thuyết GDPT 2018
 
-#### 4. `topics`
+#### 2. `topics`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID chủ đề |
-| `code` | `text` | `UNIQUE NOT NULL` | Mã chủ đề (vd: `A`, `B`, `D`, `F`, `G`, `CS-1`, `ICT-1`) |
+| `code` | `text` | `UNIQUE NOT NULL` | Mã chủ đề dạng `<lớp>-<chủ đề>[-<nhánh>]` (vd: `12-A`, `12-F`, `12-F-CS`, `11-F`, `11-F-ICT`, `10-F` — danh mục đầy đủ ở mục 8) |
 | `title` | `text` | `NOT NULL` | Tên chủ đề |
 | `slug` | `text` | `UNIQUE NOT NULL` | Slug URL |
 | `description` | `text` | `NOT NULL DEFAULT ''` | Mô tả ngắn |
 | `track` | `topic_track` | `NOT NULL DEFAULT 'common'` | Nhóm nội dung (`common` / `cs` / `ict`) |
+| `grade_level` | `smallint` | `NOT NULL DEFAULT 12 CHECK (grade_level IN (10, 11, 12))` | Lớp của chủ đề theo CT GDPT 2018 (Tin học 10/11/12). Thư viện nhóm chủ đề theo lớp 12 → 11 → 10; câu hỏi và bài học thuộc lớp của chủ đề chứa nó (`topic_id`) |
 | `icon` | `text` | `NULL` | Tên icon `lucide-react` |
 | `order_index` | `integer` | `NOT NULL DEFAULT 0` | Thứ tự hiển thị |
 | `is_published` | `boolean` | `NOT NULL DEFAULT false` | Trạng thái xuất bản |
@@ -146,7 +130,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `created_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm tạo |
 | `updated_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm cập nhật |
 
-#### 5. `lessons`
+#### 3. `lessons`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID bài học |
@@ -157,13 +141,15 @@ Mở rộng 1-1 từ `auth.users`.
 | `content_md` | `text` | `NOT NULL` | Nội dung lý thuyết, ví dụ, code block (Markdown) |
 | `estimated_minutes` | `integer` | `NOT NULL DEFAULT 15 CHECK (estimated_minutes > 0)` | Thời lượng học ước tính |
 | `xp_reward` | `integer` | `NOT NULL DEFAULT 30 CHECK (xp_reward >= 0)` | XP thưởng khi hoàn thành lần đầu |
+| `is_key_lesson` | `boolean` | `NOT NULL DEFAULT false` | Đánh dấu bài **kiến thức trọng tâm** (hiển thị nhãn nổi bật trong thư viện) |
+| `attachments` | `jsonb` | `NOT NULL DEFAULT '[]'::jsonb` | Danh sách tệp tài liệu đính kèm (PDF/DOCX/ảnh) lưu trong bucket `lesson-media`: mảng `[{ "name": text, "url": text, "size": integer (byte), "mime_type": text }]`. Frontend validate bằng Zod và bỏ qua phần tử sai định dạng |
 | `order_index` | `integer` | `NOT NULL DEFAULT 0` | Thứ tự trong chủ đề |
 | `is_published` | `boolean` | `NOT NULL DEFAULT false` | Trạng thái xuất bản |
 | `created_by` | `uuid` | `FK -> profiles(id) ON DELETE SET NULL` | Người soạn |
 | `created_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm tạo |
 | `updated_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm cập nhật |
 
-#### 6. `lesson_progress`
+#### 4. `lesson_progress`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID bản ghi tiến độ |
@@ -173,13 +159,26 @@ Mở rộng 1-1 từ `auth.users`.
 | `check_score` | `numeric(5,2)` | `NULL` | Điểm kiểm tra nhanh cuối bài (0–100%) — do RPC `complete_lesson` tự tính từ `practice_attempts`, **không nhận từ client** |
 | `completed_at` | `timestamptz` | `NULL` | Thời điểm hoàn thành lần đầu |
 | `last_viewed_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Lần xem gần nhất |
+| `study_seconds` | `integer` | `NOT NULL DEFAULT 0 CHECK (study_seconds >= 0)` | Tổng thời gian học lý thuyết (giây) — **chỉ** tăng qua RPC `record_lesson_study_time` (mỗi lần tối đa 300 giây) |
 | *Ràng buộc* | | `UNIQUE (user_id, lesson_id)` | Mỗi học sinh 1 bản ghi/bài học |
+
+#### 5. `lesson_notes` *(Ghi chú cá nhân — chỉ chủ sở hữu đọc/ghi)*
+| Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID ghi chú |
+| `user_id` | `uuid` | `NOT NULL FK -> profiles(id) ON DELETE CASCADE` | Học sinh sở hữu ghi chú |
+| `lesson_id` | `uuid` | `NOT NULL FK -> lessons(id) ON DELETE CASCADE` | Bài học được ghi chú |
+| `content` | `text` | `NOT NULL DEFAULT '' CHECK (length(content) <= 10000)` | Nội dung ghi chú (văn bản thuần, hiển thị không qua HTML thô) |
+| `updated_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Lần sửa gần nhất (trigger `set_updated_at`) |
+| *Ràng buộc* | | `UNIQUE (user_id, lesson_id)` | Mỗi học sinh 1 ghi chú/bài học |
+
+Ghi chú là dữ liệu cá nhân, **không** phải kết quả học tập: học sinh ghi trực tiếp (không qua RPC), nhưng `teacher`/`admin` cũng **không** đọc được (mục 6).
 
 ---
 
 ### Nhóm 3: Ngân hàng Câu hỏi & Luyện tập
 
-#### 7. `questions` *(Công khai đề bài khi `is_published = true`, KHÔNG chứa đáp án)*
+#### 6. `questions` *(Công khai đề bài khi `is_published = true`, KHÔNG chứa đáp án)*
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID câu hỏi |
@@ -197,7 +196,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `created_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm tạo |
 | `updated_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm cập nhật |
 
-#### 8. `question_keys` *(Tách riêng 1-1 để chống gian lận đáp án qua RLS)*
+#### 7. `question_keys` *(Tách riêng 1-1 để chống gian lận đáp án qua RLS)*
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `question_id` | `uuid` | `PK, FK -> questions(id) ON DELETE CASCADE` | Liên kết 1-1 với câu hỏi |
@@ -230,7 +229,7 @@ Mở rộng 1-1 từ `auth.users`.
 { "a": true, "b": false, "c": true, "d": false }
 ```
 
-#### 9. `practice_attempts`
+#### 8. `practice_attempts`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID lượt trả lời |
@@ -248,7 +247,7 @@ Mở rộng 1-1 từ `auth.users`.
 
 ### Nhóm 4: Đề thi Tốt nghiệp THPT & Đề thi thử
 
-#### 10. `exams`
+#### 9. `exams`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID đề thi |
@@ -266,7 +265,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `created_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm tạo |
 | `updated_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm cập nhật |
 
-#### 11. `exam_questions`
+#### 10. `exam_questions`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID liên kết |
@@ -278,7 +277,7 @@ Mở rộng 1-1 từ `auth.users`.
 | *Ràng buộc* | | `UNIQUE (exam_id, question_id)` | Không trùng câu hỏi trong cùng 1 đề |
 | *Ràng buộc* | | `UNIQUE (exam_id, section, order_index)` | Không trùng số thứ tự câu trong cùng 1 phần |
 
-#### 12. `exam_attempts`
+#### 11. `exam_attempts`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID lượt thi |
@@ -295,7 +294,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `xp_earned` | `integer` | `NOT NULL DEFAULT 0` | XP thưởng nhận được (luôn `0` với lượt làm lại `attempt_number > 1`) |
 | *Ràng buộc* | | `UNIQUE (user_id, exam_id, attempt_number)` | Không trùng số thứ tự lượt làm |
 
-#### 13. `exam_attempt_answers`
+#### 12. `exam_attempt_answers`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID câu trả lời |
@@ -311,7 +310,7 @@ Mở rộng 1-1 từ `auth.users`.
 
 ### Nhóm 5: Gamification (XP, Cấp độ, Nhiệm vụ hằng ngày, Huy hiệu)
 
-#### 14. `levels`
+#### 13. `levels`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `level` | `integer` | `PK CHECK (level >= 1)` | Số cấp độ (1..20) |
@@ -319,7 +318,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `min_xp` | `integer` | `UNIQUE NOT NULL CHECK (min_xp >= 0)` | Mốc XP tối thiểu để đạt cấp |
 | `badge_icon` | `text` | `NULL` | Biểu tượng cấp độ |
 
-#### 15. `xp_logs`
+#### 14. `xp_logs`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID giao dịch XP |
@@ -329,7 +328,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `amount` | `integer` | `NOT NULL CHECK (amount > 0)` | Số XP cộng thêm |
 | `created_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm cộng (dùng tính BXH tuần) |
 
-#### 16. `daily_mission_templates`
+#### 15. `daily_mission_templates`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID mẫu nhiệm vụ |
@@ -341,7 +340,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `xp_reward` | `integer` | `NOT NULL CHECK (xp_reward > 0)` | XP thưởng khi hoàn thành |
 | `is_active` | `boolean` | `NOT NULL DEFAULT true` | Có phát hằng ngày không |
 
-#### 17. `user_daily_missions`
+#### 16. `user_daily_missions`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID nhiệm vụ trong ngày |
@@ -355,7 +354,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `completed_at` | `timestamptz` | `NULL` | Thời điểm hoàn thành |
 | *Ràng buộc* | | `UNIQUE (user_id, template_id, mission_date)` | Mỗi ngày mỗi mẫu 1 lần |
 
-#### 18. `badges`
+#### 17. `badges`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID huy hiệu |
@@ -367,7 +366,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `rule_threshold` | `integer` | `NOT NULL` | Ngưỡng mở khóa |
 | `xp_bonus` | `integer` | `NOT NULL DEFAULT 50` | XP thưởng khi mở khóa |
 
-#### 19. `user_badges`
+#### 18. `user_badges`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID nhận huy hiệu |
@@ -380,12 +379,12 @@ Mở rộng 1-1 từ `auth.users`.
 
 ### Nhóm 6: Giao nhiệm vụ từ Giáo viên & Kiểm toán (Audit)
 
-#### 20. `assignments`
+#### 19. `assignments`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
-| `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID nhiệm vụ lớp |
-| `class_id` | `uuid` | `NOT NULL FK -> classes(id) ON DELETE CASCADE` | Lớp được giao |
-| `teacher_id` | `uuid` | `NOT NULL FK -> profiles(id)` | Giáo viên giao |
+| `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID nhiệm vụ |
+| `target_class_name` | `text` | `NULL CHECK (target_class_name IS NULL OR target_class_name = upper(btrim(target_class_name)))` | Lớp được giao (so khớp với `profiles.class_name`); `NULL` = giao cho toàn bộ học sinh |
+| `created_by` | `uuid` | `FK -> profiles(id) ON DELETE SET NULL` | Tài khoản tạo nhiệm vụ |
 | `title` | `text` | `NOT NULL` | Tiêu đề nhiệm vụ |
 | `description` | `text` | `NOT NULL DEFAULT ''` | Ghi chú/dặn dò |
 | `assignment_type` | `assignment_type` | `NOT NULL` | `'lesson'` / `'practice_topic'` / `'exam'` |
@@ -396,7 +395,7 @@ Mở rộng 1-1 từ `auth.users`.
 | `created_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm tạo |
 | `updated_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm cập nhật |
 
-#### 21. `assignment_submissions`
+#### 20. `assignment_submissions`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID bài nộp |
@@ -408,13 +407,13 @@ Mở rộng 1-1 từ `auth.users`.
 | `updated_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm cập nhật |
 | *Ràng buộc* | | `UNIQUE (assignment_id, student_id)` | Mỗi học sinh 1 tiến độ/nhiệm vụ |
 
-#### 22. `audit_logs`
+#### 21. `audit_logs`
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `id` | `uuid` | `PK DEFAULT gen_random_uuid()` | ID nhật ký |
 | `actor_id` | `uuid` | `NULL FK -> profiles(id) ON DELETE SET NULL` | Người thực hiện |
 | `action` | `text` | `NOT NULL` | Tên hành động (`role_changed`, `exam_deleted`, `report_exported`...) |
-| `entity_type` | `text` | `NOT NULL` | Tên đối tượng (`profiles`, `exams`, `classes`...) |
+| `entity_type` | `text` | `NOT NULL` | Tên đối tượng (`profiles`, `exams`, `assignments`...) |
 | `entity_id` | `uuid` | `NULL` | ID đối tượng bị tác động |
 | `metadata` | `jsonb` | `NOT NULL DEFAULT '{}'::jsonb` | Chi tiết bổ sung (không chứa mật khẩu/token) |
 | `created_at` | `timestamptz` | `NOT NULL DEFAULT now()` | Thời điểm thực hiện |
@@ -425,7 +424,9 @@ Mở rộng 1-1 từ `auth.users`.
 
 ```sql
 -- Truy vấn thư viện & câu hỏi theo bộ lọc
+CREATE INDEX idx_topics_grade_order ON topics(grade_level, order_index) WHERE is_published = true;   -- migration 0010
 CREATE INDEX idx_lessons_topic_order ON lessons(topic_id, order_index) WHERE is_published = true;
+CREATE INDEX idx_lesson_notes_user_lesson ON lesson_notes(user_id, lesson_id);    -- migration 0008 (trùng với chỉ mục của UNIQUE, có thể bỏ ở migration sau)
 CREATE INDEX idx_questions_filter ON questions(topic_id, cognitive_level, question_type, track) WHERE is_published = true AND is_archived = false;
 CREATE INDEX idx_questions_lesson_check ON questions(lesson_id) WHERE is_lesson_check = true AND is_published = true AND is_archived = false;
 CREATE INDEX idx_exam_questions_question ON exam_questions(question_id);            -- submit_practice_answer: kiểm tra câu có thuộc đề đang thi
@@ -443,10 +444,9 @@ CREATE INDEX idx_xp_logs_created_user ON xp_logs(created_at DESC, user_id);
 CREATE INDEX idx_user_daily_missions_user_date ON user_daily_missions(user_id, mission_date);
 CREATE INDEX idx_profiles_xp_desc ON profiles(xp DESC) WHERE role = 'student' AND is_active = true;
 
--- Lớp học & Nhiệm vụ giáo viên
-CREATE INDEX idx_class_members_student ON class_members(student_id);
-CREATE INDEX idx_class_members_class ON class_members(class_id);
-CREATE INDEX idx_assignments_class_due ON assignments(class_id, due_at);
+-- Lọc học sinh theo lớp & Nhiệm vụ giáo viên
+CREATE INDEX idx_profiles_class_name ON profiles(class_name) WHERE role = 'student';
+CREATE INDEX idx_assignments_class_due ON assignments(target_class_name, due_at);
 ```
 
 ---
@@ -475,27 +475,26 @@ PostgREST công khai **mọi** hàm trong schema `public` thành endpoint `/rest
   ALTER DEFAULT PRIVILEGES IN SCHEMA public  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
   ALTER DEFAULT PRIVILEGES IN SCHEMA private REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
   ```
-- **Helper RLS** (`is_admin()`, `is_teacher_or_admin()`, `is_teacher_of_student()`) được phép ở `public` vì RLS chạy với quyền của người gọi nên `authenticated` cần `EXECUTE`; các hàm này chỉ đọc và chỉ trả lời câu hỏi về chính người gọi, không ghi dữ liệu.
+- **Helper RLS** (`is_admin()`, `is_teacher_or_admin()`) được phép ở `public` vì RLS chạy với quyền của người gọi nên `authenticated` cần `EXECUTE`; các hàm này chỉ đọc và chỉ trả lời câu hỏi về chính người gọi, không ghi dữ liệu.
 
 ### 5.2. Danh sách hàm & trigger
 
 | Hàm / Trigger | Loại | Chức năng chính |
 | :--- | :--- | :--- |
-| `private.handle_new_user()` | Trigger (`AFTER INSERT ON auth.users`) | Tự tạo bản ghi `profiles` khi Edge Function `provision-accounts` tạo tài khoản. Đọc `role`, `username`, `full_name`, `track` **chỉ từ `raw_app_meta_data`** (chỉ khóa `service_role` ghi được); **không bao giờ** đọc vai trò từ `raw_user_meta_data`. Mặc định `role = 'student'`, `must_change_password = true`, `display_name = full_name`. |
+| `private.handle_new_user()` | Trigger (`AFTER INSERT ON auth.users`) | Tự tạo bản ghi `profiles` khi Edge Function `provision-accounts` tạo tài khoản. Đọc `role`, `username`, `full_name`, `class_name`, `track`, `must_change_password` **chỉ từ `raw_app_meta_data`** (chỉ khóa `service_role` ghi được); **không bao giờ** đọc vai trò từ `raw_user_meta_data`. Mặc định `role = 'student'`, `must_change_password = true`, `display_name = full_name`. |
 | `private.assert_can_use()` | Hàm nội bộ | Gọi ở **dòng đầu mọi RPC công khai** (sau kiểm tra `auth.uid()`): từ chối nếu `profiles.is_active = false` (tài khoản bị khóa) hoặc `must_change_password = true` (chưa đổi mật khẩu ban đầu dùng chung). |
 | `private.guard_profile_sensitive_columns()` | Trigger (`BEFORE UPDATE ON profiles`) | **Lớp bảo vệ thứ hai** (lớp chính là quyền theo cột ở mục 6.1). Nếu `current_user IN ('authenticated', 'anon')` — tức câu lệnh đến trực tiếp từ client, không đi qua hàm `SECURITY DEFINER` (bên trong hàm đó `current_user` là chủ sở hữu hàm) — và có thay đổi ở `role`, `username`, `must_change_password`, `xp`, `level`, `streak_days`, `longest_streak`, `last_active_date`, `is_active` thì `RAISE EXCEPTION`. **Không** dựa vào JWT claim vì claim vẫn tồn tại khi đang chạy trong RPC hợp lệ. |
 | `private.set_updated_at()` | Trigger dùng chung | Tự động cập nhật cột `updated_at = now()`. |
 | `private.log_content_deletion()` | Trigger (`AFTER DELETE ON topics, lessons, questions, exams`) | `SECURITY DEFINER`; ghi `audit_logs` (`action = '<bảng>_deleted'`, `actor_id = auth.uid()`, `metadata` gồm tiêu đề/mã của bản ghi bị xóa). |
 | `is_teacher_or_admin()` / `is_admin()` | Helper SQL (`STABLE`) | Trả về boolean kiểm tra vai trò người dùng hiện tại phục vụ RLS. |
-| `is_teacher_of_student(p_student_id uuid)` | Helper SQL (`STABLE`) | Kiểm tra `auth.uid()` có phải giáo viên phụ trách ít nhất 1 lớp chứa `p_student_id`. |
 | `ensure_daily_missions()` | RPC | Tự sinh bộ nhiệm vụ ngày hôm nay (giờ `Asia/Ho_Chi_Minh`) từ `daily_mission_templates` cho học sinh. |
 | `complete_lesson(p_lesson_id uuid)` | RPC | **Không nhận điểm từ client.** Máy chủ tự tính `check_score` = tỷ lệ câu kiểm tra nhanh của bài (`is_lesson_check = true`, đã xuất bản, chưa lưu trữ) mà lượt trả lời **gần nhất** của học sinh trong `practice_attempts` là đúng. Từ chối nếu `check_score < 80` (ngưỡng vượt qua: **≥ 80% số câu kiểm tra nhanh đúng**; bài không có câu kiểm tra nhanh thì được hoàn thành ngay). Khi đạt: đánh dấu `completed`, cộng XP lần đầu, cập nhật streak, nhiệm vụ hằng ngày, huy hiệu và `assignment_submissions` (qua các hàm `private.*`). |
 | `submit_practice_answer(p_question_id uuid, p_selected_answer jsonb, p_time_spent_sec integer)` | RPC | Từ chối câu chưa xuất bản hoặc đã lưu trữ. **Từ chối nếu câu hỏi thuộc một đề (`exam_questions`) mà người gọi đang có lượt thi `status = 'in_progress'`** — chặn việc lấy đáp án trong lúc thi. Ngoài thời gian thi, câu hỏi của đề thi (kể cả đề thi thử) **vẫn được dùng để luyện tập** (quyết định của chủ dự án, phục vụ mục đích ôn tập). Chấm câu hỏi dựa trên `question_keys`, ghi `practice_attempts`, cộng XP (có giới hạn chống spam/ngày), cập nhật nhiệm vụ & huy hiệu, trả về đáp án chuẩn + lời giải chi tiết. |
 | `start_exam_attempt(p_exam_id uuid, p_chosen_track study_track)` | RPC | Chỉ với đề đã xuất bản và chưa lưu trữ. Tạo lượt thi `in_progress` mới với `attempt_number = (số lượt trước đó của học sinh với đề này) + 1` (khóa hàng để tránh trùng số khi mở 2 tab), hoặc trả lại lượt đang dở nếu còn thời gian. Khởi tạo danh sách câu theo `chosen_track`. |
 | `save_exam_answer(p_attempt_id uuid, p_question_id uuid, p_selected_answer jsonb)` | RPC | **Cách duy nhất để lưu nháp đáp án thi.** Kiểm tra: lượt thi thuộc `auth.uid()`; `status = 'in_progress'`; `now() <= started_at + duration_minutes + 30 giây`; câu hỏi thuộc đề ở phần `part1_mcq`, `part2_common` hoặc `part2_<chosen_track>`; `p_selected_answer` đúng định dạng theo `question_type`. Chỉ ghi `selected_answer` và `updated_at` (UPSERT theo `(attempt_id, question_id)`); không bao giờ ghi `is_correct`, `score_awarded`. |
 | `submit_exam_attempt(p_attempt_id uuid)` | RPC | Khóa lượt thi (`SELECT ... FOR UPDATE`) và kiểm tra `status = 'in_progress'` để chống nộp trùng. Kiểm tra chủ sở hữu và thời gian làm bài. Chỉ chấm các câu thuộc đề và thuộc nhánh `chosen_track`; **luôn tính lại** `is_correct`, `score_awarded` từ `question_keys`. Chấm Phần I (`0.25`/câu) và Phần II (`0.1/0.25/0.5/1.0`), cập nhật `score`. **XP đề thi (cơ bản + thưởng theo điểm) và huy hiệu dựa trên điểm số (`exam_score_9`) chỉ áp dụng cho lượt `attempt_number = 1`**; lượt làm lại vẫn được chấm, lưu điểm và tính tiến độ nhiệm vụ hằng ngày, nhưng `xp_earned = 0`. Huy hiệu `exams_submitted` đếm số **đề khác nhau** đã nộp. Cập nhật `assignment_submissions`. |
-| `get_exam_attempt_review(p_attempt_id uuid)` | RPC | Chỉ cho phép chủ sở hữu (hoặc giáo viên của học sinh đó / admin) xem đáp án + lời giải chi tiết của lượt thi khi `status IN ('submitted', 'expired')`. |
-| `get_leaderboard(p_scope text, p_period text, p_class_id uuid, p_limit integer)` | RPC | Trả về bảng xếp hạng (`all_school` hoặc `class`, `weekly` hoặc `all_time`) chỉ gồm `rank`, `display_name`, `avatar_url`, `class_name`, `level`, `xp`, `period_xp`. |
+| `get_exam_attempt_review(p_attempt_id uuid)` | RPC | Chỉ cho phép chủ sở hữu, `teacher` hoặc `admin` xem đáp án + lời giải chi tiết của lượt thi khi `status IN ('submitted', 'expired')`. |
+| `get_leaderboard(p_scope text, p_period text, p_class_name text DEFAULT NULL, p_limit integer)` | RPC | Trả về bảng xếp hạng (`all_school` hoặc `class`, `weekly` hoặc `all_time`), chỉ tính `role = 'student'`. Với `p_scope = 'class'`: học sinh luôn xem lớp theo `class_name` của chính mình (bỏ qua `p_class_name`); `teacher`/`admin` truyền `p_class_name`. Chỉ gồm `rank`, `display_name`, `avatar_url`, `class_name`, `level`, `xp`, `period_xp`. |
 | `claim_daily_mission(p_user_mission_id uuid)` | RPC | Nhận thưởng XP cho nhiệm vụ hằng ngày đã hoàn thành (`is_completed = true AND is_claimed = false`). |
 | `admin_set_user_role(p_target_user_id uuid, p_new_role user_role)` | RPC | Chỉ `admin` được gọi; cập nhật vai trò và bắt buộc ghi `audit_logs`. |
 
@@ -506,17 +505,18 @@ PostgREST công khai **mọi** hàm trong schema `public` thành endpoint `/rest
 | `private.guard_exam_publish()` | Trigger (`BEFORE INSERT OR UPDATE ON exams`) | Nếu `current_user IN ('authenticated', 'anon')` và bản ghi chuyển sang `is_published = true` (`INSERT` với `true`, hoặc `UPDATE` từ `false` sang `true`) thì `RAISE EXCEPTION` — đề **chỉ** được xuất bản qua RPC `publish_exam`. Gỡ xuất bản (`true` → `false`) được phép cập nhật trực tiếp. |
 | `private.guard_exam_questions()` | Trigger (`BEFORE INSERT OR UPDATE OR DELETE ON exam_questions`) | Từ chối thay đổi danh sách câu khi đề đang `is_published = true` (phải gỡ xuất bản trước) hoặc đề đã có bất kỳ lượt làm nào trong `exam_attempts` (để điểm và trang xem lại của các lượt cũ không bị sai lệch — muốn sửa thì tạo đề mới). Bỏ qua khi bản ghi `exams` cha không còn tồn tại (đang xóa cả đề chưa có lượt làm). |
 | `mark_lesson_viewed(p_lesson_id uuid)` | RPC | Chỉ với bài học và chủ đề cha đều đã xuất bản. Nếu chưa có `lesson_progress` thì tạo với `status = 'in_progress'`; nếu đã có thì chỉ cập nhật `last_viewed_at = now()` (**không bao giờ** hạ `completed` xuống). Không cộng XP, không tính streak/nhiệm vụ. Frontend gọi 1 lần khi mở trang bài học. |
+| `record_lesson_study_time(p_lesson_id uuid, p_delta_seconds integer)` | RPC (trả `integer`) | *(1.5.0)* Cộng thời gian học lý thuyết vào `lesson_progress.study_seconds`. `p_delta_seconds` bị kẹp trong khoảng 0–300 (chống gửi số lớn); `0` chỉ trả về tổng hiện tại. Chỉ với bài học và chủ đề cha đã xuất bản; tạo `lesson_progress` (`in_progress`) nếu chưa có, cập nhật `last_viewed_at`. Trả tổng số giây. Không cộng XP, không tính streak/nhiệm vụ. Frontend gửi định kỳ khi tab bài học đang hiển thị. |
 | `get_practice_questions(p_topic_id uuid DEFAULT NULL, p_track topic_track DEFAULT NULL, p_cognitive_level cognitive_level DEFAULT NULL, p_question_type question_type DEFAULT NULL, p_mode text DEFAULT 'random', p_limit integer DEFAULT 10)` | RPC | Trả danh sách câu luyện tập **không kèm đáp án**: `id`, `topic_id`, `question_type`, `cognitive_level`, `track`, `content_md`, `options`. Chỉ câu `is_published = true AND is_archived = false`; loại các câu thuộc đề người gọi đang thi dở. `p_mode`: `'random'` (ngẫu nhiên), `'unanswered'` (chưa từng làm), `'wrong_only'` (lượt trả lời gần nhất là sai — chế độ "Ôn lại câu làm sai"); giá trị khác → lỗi. `p_limit` bị kẹp trong khoảng 1–50. |
 | `get_exam_attempt_questions(p_attempt_id uuid)` | RPC (trả `jsonb`) | Chỉ chủ sở hữu lượt thi, chỉ khi `status = 'in_progress'` (bài đã nộp dùng `get_exam_attempt_review`). Trả `{ attempt: { id, exam_id, exam_title, chosen_track, attempt_number, started_at, deadline_at, server_now }, questions: [ { question_id, section, order_index, points, question_type, content_md, options, selected_answer } ] }`. Chỉ gồm phần `part1_mcq`, `part2_common`, `part2_<chosen_track>`, sắp theo phần rồi `order_index`. **Không có** `correct_answer`, `explanation_md`, `is_correct`, `score_awarded`. `deadline_at = started_at + duration_minutes`; `server_now` để client bù lệch giờ máy khi đếm ngược. Câu hỏi hiển thị theo đề, không phụ thuộc `questions.is_published`. Dùng để khôi phục bài khi tải lại trang (F5). |
 | `publish_exam(p_exam_id uuid)` | RPC (trả `jsonb`) | Chỉ `teacher`/`admin`. Kiểm tra đề theo các quy tắc ở mục 5.4. Có lỗi → trả `{ ok: false, errors: [ { code, message, section?, question_id? } ] }` và **không** xuất bản. Hợp lệ → đặt `is_published = true`, trả `{ ok: true }`. Là cách duy nhất để xuất bản đề. |
-| `admin_search_users(p_query text DEFAULT NULL, p_role user_role DEFAULT NULL, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0)` | RPC | Chỉ `admin`. Đọc `auth.users` kết hợp `profiles`; tìm không phân biệt hoa thường theo tên đăng nhập, họ tên, tên hiển thị. Trả `id`, `username`, `full_name`, `display_name`, `role`, `is_active`, `must_change_password`, `created_at`, `last_sign_in_at`, `class_names text[]`, `total_count`. `p_limit` kẹp 1–100. Không trả định danh nội bộ dạng email. |
+| `admin_search_users(p_query text DEFAULT NULL, p_role user_role DEFAULT NULL, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0)` | RPC | Chỉ `admin`. Đọc `auth.users` kết hợp `profiles`; tìm không phân biệt hoa thường theo tên đăng nhập, họ tên, tên hiển thị. Trả `id`, `username`, `full_name`, `display_name`, `role`, `is_active`, `must_change_password`, `created_at`, `last_sign_in_at`, `class_name`, `total_count`. `p_limit` kẹp 1–100. Không trả định danh nội bộ dạng email. |
 | `get_my_topic_mastery()` | RPC | Cho học sinh đang đăng nhập. Mỗi chủ đề đã xuất bản thuộc `common` hoặc `profiles.track` 1 dòng: `topic_id`, `code`, `title`, `track`, `lessons_completed`, `lessons_total`, `practice_accuracy_biet`, `practice_accuracy_hieu`, `practice_accuracy_van_dung`, `mastery` (0–100 = trung bình `score_ratio` của tối đa 20 lượt luyện tập gần nhất trong chủ đề × 100; `NULL` nếu chưa luyện). Dùng cho biểu đồ thành thạo và nút "Luyện ngay chủ đề yếu nhất". |
 
 ### 5.3. RPC thống kê cho giáo viên
 
 Quy tắc chung cho cả nhóm:
-- Chỉ `is_admin()` hoặc giáo viên phụ trách lớp (`classes.teacher_id = auth.uid()`); trường hợp khác → lỗi.
-- Chỉ tính học sinh **hiện là** thành viên lớp (`class_members`).
+- Chỉ `is_teacher_or_admin()`; trường hợp khác → lỗi.
+- Phạm vi mặc định là **toàn bộ học sinh** (`role = 'student'`, `is_active = true`). Tham số tùy chọn `p_class_name text DEFAULT NULL` lọc theo `profiles.class_name` (so khớp sau khi chuẩn hóa `upper(btrim())`); `NULL` = toàn bộ.
 - Điểm đề thi luôn dùng **lượt làm đầu tiên** (`attempt_number = 1`, `status IN ('submitted', 'expired')`) để phản ánh năng lực thật.
 - Mốc thời gian theo `Asia/Ho_Chi_Minh`; "tuần này" tính từ thứ Hai 00:00.
 - Nhiệm vụ **quá hạn** = `due_at < now()` và học sinh chưa có `assignment_submissions` ở trạng thái `completed` hoặc `late`.
@@ -524,10 +524,10 @@ Quy tắc chung cho cả nhóm:
 
 | Hàm | Trả về | Chức năng chính |
 | :--- | :--- | :--- |
-| `get_class_overview(p_class_id uuid)` | `jsonb` | Thẻ KPI: `student_count`, `active_this_week` (học sinh có `last_active_date` từ thứ Hai tuần này), `avg_exam_score`, `assignment_completion_rate` (số cặp học sinh × nhiệm vụ đã hoàn thành / tổng số cặp đã giao), `needs_attention_count`. |
-| `get_class_student_progress(p_class_id uuid, p_for_export boolean DEFAULT false)` | bảng | Mỗi học sinh 1 dòng: `student_id`, `full_name`, `display_name`, `track`, `xp`, `level`, `streak_days`, `last_active_date`, `lessons_completed`, `practice_answered`, `practice_accuracy`, `exams_submitted`, `avg_exam_score`, `assignments_total`, `assignments_completed`, `assignments_overdue`, `username`, `must_change_password` (học sinh chưa đổi mật khẩu ban đầu), `is_active`, `needs_attention boolean`, `attention_reasons text[]` (`inactive_7d`: không hoạt động ≥ 7 ngày; `low_score`: điểm TB < 5.0; `overdue`: có nhiệm vụ quá hạn). Dùng cho bảng tiến độ, danh sách "Học sinh cần quan tâm" và xuất CSV; khi `p_for_export = true` ghi `audit_logs` (`action = 'report_exported'`, `entity_type = 'classes'`). |
-| `get_class_topic_stats(p_class_id uuid)` | bảng | Mỗi chủ đề đã xuất bản 1 dòng: `topic_id`, `code`, `title`, `track`, `lesson_completion_rate` (số bài đã hoàn thành / (số bài × số học sinh)), `practice_attempts`, `practice_accuracy` (TB `score_ratio`), `exam_answers`, `exam_accuracy` (tổng `score_awarded` / tổng `points` trên lượt thi đầu). Sắp theo độ chính xác tăng dần → "Ma trận chủ đề yếu". |
-| `get_class_exam_stats(p_class_id uuid, p_exam_id uuid DEFAULT NULL)` | `jsonb` | `p_exam_id IS NULL`: danh sách các đề lớp đã làm gồm `exam_id`, `title`, `submitted_count`, `avg_score`, `max_score`, `min_score`, `first_submitted_at` (biểu đồ điểm TB qua các đợt thi). Có `p_exam_id`: thêm `distribution` gồm 10 khoảng `[0,1)`, `[1,2)`, …, `[9,10]` (phổ điểm) và điểm TB tách riêng Phần I / Phần II. |
+| `get_students_overview(p_class_name text DEFAULT NULL)` | `jsonb` | Thẻ KPI: `student_count`, `active_this_week` (học sinh có `last_active_date` từ thứ Hai tuần này), `avg_exam_score`, `assignment_completion_rate` (số cặp học sinh × nhiệm vụ đã hoàn thành / tổng số cặp đã giao), `needs_attention_count`. |
+| `get_students_progress(p_class_name text DEFAULT NULL, p_for_export boolean DEFAULT false)` | bảng | Mỗi học sinh 1 dòng: `student_id`, `full_name`, `display_name`, `class_name`, `track`, `xp`, `level`, `streak_days`, `last_active_date`, `lessons_completed`, `practice_answered`, `practice_accuracy`, `exams_submitted`, `avg_exam_score`, `assignments_total`, `assignments_completed`, `assignments_overdue`, `username`, `must_change_password` (học sinh chưa đổi mật khẩu ban đầu), `is_active`, `needs_attention boolean`, `attention_reasons text[]` (`inactive_7d`: không hoạt động ≥ 7 ngày; `low_score`: điểm TB < 5.0; `overdue`: có nhiệm vụ quá hạn). Dùng cho bảng tiến độ, danh sách "Học sinh cần quan tâm" và xuất CSV; khi `p_for_export = true` ghi `audit_logs` (`action = 'report_exported'`, `entity_type = 'profiles'`, `metadata = { class_name, row_count }`). |
+| `get_students_topic_stats(p_class_name text DEFAULT NULL)` | bảng | Mỗi chủ đề đã xuất bản 1 dòng: `topic_id`, `code`, `title`, `track`, `lesson_completion_rate` (số bài đã hoàn thành / (số bài × số học sinh)), `practice_attempts`, `practice_accuracy` (TB `score_ratio`), `exam_answers`, `exam_accuracy` (tổng `score_awarded` / tổng `points` trên lượt thi đầu). Sắp theo độ chính xác tăng dần → "Ma trận chủ đề yếu". |
+| `get_students_exam_stats(p_class_name text DEFAULT NULL, p_exam_id uuid DEFAULT NULL)` | `jsonb` | `p_exam_id IS NULL`: danh sách các đề học sinh (trong phạm vi lọc) đã làm gồm `exam_id`, `title`, `submitted_count`, `avg_score`, `max_score`, `min_score`, `first_submitted_at` (biểu đồ điểm TB qua các đợt thi). Có `p_exam_id`: thêm `distribution` gồm 10 khoảng `[0,1)`, `[1,2)`, …, `[9,10]` (phổ điểm) và điểm TB tách riêng Phần I / Phần II. |
 
 ### 5.4. Quy tắc kiểm tra khi xuất bản đề thi (`publish_exam`)
 
@@ -553,16 +553,15 @@ Mọi bảng đều chạy `ALTER TABLE <table_name> ENABLE ROW LEVEL SECURITY;`
 
 | Bảng | `SELECT` | `INSERT` / `UPDATE` / `DELETE` |
 | :--- | :--- | :--- |
-| `profiles` | Chủ sở hữu (`id = auth.uid()`), `admin`, hoặc `teacher` với học sinh lớp mình | `UPDATE` chỉ chủ sở hữu và **chỉ các cột** `full_name`, `display_name`, `avatar_url`, `track` (quyền theo cột, mục 6.1) + trigger `guard_profile_sensitive_columns` làm lớp thứ hai. Client không `INSERT`/`DELETE` |
-| `classes` | Giáo viên tạo lớp, `admin`, hoặc học sinh là thành viên `class_members` | `teacher` (chỉ lớp mình tạo) & `admin` |
-| `class_members` | Học sinh thấy dòng của mình; `teacher` thấy lớp mình; `admin` thấy tất cả | Thêm khi cấp tài khoản (Edge Function `provision-accounts`) hoặc trực tiếp bởi `admin` (chuyển lớp); giáo viên **không** tự thêm học sinh có sẵn vào lớp mình. Xóa bởi `teacher` của lớp hoặc `admin` |
+| `profiles` | Chủ sở hữu (`id = auth.uid()`); `teacher` xem mọi hồ sơ `role = 'student'`; `admin` xem tất cả | `UPDATE` chỉ chủ sở hữu và **chỉ các cột** `full_name`, `display_name`, `class_name`, `avatar_url`, `track` (quyền theo cột, mục 6.1) + trigger `guard_profile_sensitive_columns` làm lớp thứ hai. Client không `INSERT`/`DELETE` (tài khoản chỉ tạo qua Edge Function) |
 | `topics`, `lessons`, `questions`, `exams`, `exam_questions` | Đã đăng nhập xem bản `is_published = true` (với `questions`, `exams` thêm điều kiện `is_archived = false`); `teacher`/`admin` xem tất cả | Chỉ `teacher` & `admin`. Câu hỏi/đề thi đã có lượt làm **không xóa cứng được** (FK `RESTRICT`) → lưu trữ bằng `is_archived = true`. Mọi thao tác xóa được trigger `log_content_deletion` ghi vào `audit_logs`. `exams.is_published = true` **chỉ** đặt được qua RPC `publish_exam` (trigger `guard_exam_publish`); `exam_questions` bị khóa khi đề đang xuất bản hoặc đã có lượt làm (trigger `guard_exam_questions`) |
 | `question_keys` | **CHỈ `teacher` & `admin`** (học sinh bị từ chối trực tiếp 100%) | Chỉ `teacher` & `admin` |
-| `lesson_progress`, `practice_attempts`, `exam_attempts`, `exam_attempt_answers` | Chủ sở hữu (với `exam_attempt_answers`: chủ sở hữu lượt thi), `teacher` của học sinh đó, `admin` | **Chỉ qua RPC** — client không có quyền `INSERT`/`UPDATE`/`DELETE` (mục 6.1). Đáp án nháp lưu qua `save_exam_answer`; chấm điểm qua `submit_exam_attempt` |
-| `xp_logs`, `user_daily_missions`, `user_badges` | Chủ sở hữu, `teacher` của học sinh đó, `admin` | Không cho client ghi trực tiếp (chỉ RPC `SECURITY DEFINER`) |
+| `lesson_progress`, `practice_attempts`, `exam_attempts`, `exam_attempt_answers` | Chủ sở hữu (với `exam_attempt_answers`: chủ sở hữu lượt thi), `teacher`, `admin` | **Chỉ qua RPC** — client không có quyền `INSERT`/`UPDATE`/`DELETE` (mục 6.1). Đáp án nháp lưu qua `save_exam_answer`; chấm điểm qua `submit_exam_attempt` |
+| `lesson_notes` | **Chỉ chủ sở hữu** (`user_id = auth.uid()`); `teacher`/`admin` không xem | Chỉ chủ sở hữu (`INSERT`/`UPDATE`/`DELETE` với `user_id = auth.uid()`) |
+| `xp_logs`, `user_daily_missions`, `user_badges` | Chủ sở hữu, `teacher`, `admin` | Không cho client ghi trực tiếp (chỉ RPC `SECURITY DEFINER`) |
 | `levels`, `daily_mission_templates`, `badges` | Mọi người dùng đã đăng nhập | Chỉ `admin` |
-| `assignments` | Học sinh thuộc `class_id` (`is_published = true`), `teacher` của lớp, `admin` | `teacher` của lớp & `admin` |
-| `assignment_submissions` | Học sinh (`student_id = auth.uid()`), `teacher` của lớp, `admin` | Cập nhật tự động qua RPC khi hoàn thành bài/đề; `teacher` có thể điều chỉnh |
+| `assignments` | Học sinh: `is_published = true` và (`target_class_name IS NULL` hoặc `= profiles.class_name` của chính mình); `teacher`, `admin` xem tất cả | `teacher` & `admin` |
+| `assignment_submissions` | Học sinh (`student_id = auth.uid()`), `teacher`, `admin` | Cập nhật tự động qua RPC khi hoàn thành bài/đề; `teacher` có thể điều chỉnh |
 | `audit_logs` | Chỉ `admin` | Chỉ RPC/trigger `SECURITY DEFINER` ghi (không cho `UPDATE`/`DELETE`) |
 
 Mọi policy khai báo `TO authenticated`; vai trò `anon` không có policy nào trên các bảng `public`.
@@ -584,6 +583,10 @@ REVOKE INSERT, UPDATE, DELETE ON
   public.audit_logs
 FROM anon, authenticated;
 
+-- Ghi chú cá nhân: client đọc/ghi được, RLS giới hạn chỉ chủ sở hữu (migration 0008)
+REVOKE ALL ON public.lesson_notes FROM anon;
+GRANT  SELECT, INSERT, UPDATE, DELETE ON public.lesson_notes TO authenticated;
+
 -- Đáp án: học sinh không có policy SELECT; teacher/admin truy cập qua policy
 -- (không cần GRANT riêng, nhưng tuyệt đối không tạo policy cho student)
 ```
@@ -595,7 +598,9 @@ FROM anon, authenticated;
 | Bucket | Công khai (Public) | Dung lượng tối đa | MIME hợp lệ | Quyền tải lên & xóa |
 | :--- | :---: | :---: | :--- | :--- |
 | `avatars` | Có (đọc ảnh đại diện) | 2 MB | `image/jpeg`, `image/png`, `image/webp` | Người dùng chỉ được ghi/xóa trong thư mục `avatars/{auth.uid()}/*` |
-| `lesson-media` | Có (hiển thị ảnh trong bài học & đề thi) | 5 MB | `image/jpeg`, `image/png`, `image/webp` | Chỉ `teacher` và `admin` được tải lên/sửa/xóa |
+| `lesson-media` | Có (ảnh trong bài học & đề thi, tệp tài liệu đính kèm) | 15 MB (`file_size_limit = 15728800` trong migration 0008) | `image/jpeg`, `image/png`, `image/webp`, `image/svg+xml`, `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document` (DOCX) | Chỉ `teacher` và `admin` được tải lên/sửa/xóa |
+
+Lưu ý an toàn: ảnh SVG có thể chứa mã script, nên frontend **chỉ hiển thị SVG qua thẻ `<img>`** (trình duyệt không chạy script trong `<img>`), không nhúng nội dung SVG vào DOM; tệp PDF/DOCX mở bằng liên kết tải về (`rel="noopener noreferrer"`).
 
 ---
 
@@ -609,14 +614,23 @@ FROM anon, authenticated;
    - `SOLVE_10_PRACTICE`: Trả lời đúng 10 câu luyện tập (`+40 XP`)
    - `FINISH_1_EXAM`: Hoàn thành 1 đề thi thử hoặc kiểm tra (`+50 XP`)
    - `EARN_100_XP`: Tích lũy 100 XP trong ngày (`+30 XP`)
-4. **Danh mục chủ đề chuẩn Tin học 12 GDPT 2018 (`topics`):**
-   - `A` (`common`): Trí tuệ nhân tạo và xã hội tri thức
-   - `B` (`common`): Mạng máy tính và Internet
-   - `D` (`common`): Giữ gìn tính nhân văn trong thế giới ảo
-   - `F` (`common`): Giải quyết vấn đề với sự trợ giúp của máy tính (HTML & CSS)
-   - `G` (`common`): Hướng nghiệp với Tin học
-   - `CS-1` (`cs`): Mạng máy tính nâng cao & Khoa học dữ liệu / Mô phỏng
-   - `ICT-1` (`ict`): Thực hành kết nối thiết bị số & Tạo trang web nâng cao
+4. **Danh mục 11 chủ đề chuẩn CT GDPT 2018 (`topics`), phân theo lớp** — tạo bằng migration `0009_seed_gdpt2018_theory_library.sql` (kèm bài học mẫu và câu kiểm tra nhanh), đổi mã và gán lớp bằng `0010_topics_by_grade_level.sql`; **không** nằm trong `seed.sql`:
+
+   | Lớp | Mã | Nhóm | Tên chủ đề | Mã cũ (≤ 1.5.0) |
+   | :---: | :--- | :--- | :--- | :--- |
+   | 12 | `12-A` | `common` | Máy tính và xã hội tri thức: Trí tuệ nhân tạo (AI) | `A` |
+   | 12 | `12-B` | `common` | Mạng máy tính và Internet: Thiết bị & Giao thức mạng | `B` |
+   | 12 | `12-D` | `common` | Đạo đức, pháp luật và văn hóa trong môi trường số | `D` |
+   | 12 | `12-F` | `common` | Tạo trang web với HTML và CSS | `F` |
+   | 12 | `12-G` | `common` | Hướng nghiệp với Tin học | `G` |
+   | 12 | `12-F-ICT` | `ict` | Thực hành tạo trang web bằng phần mềm | `ICT-2` |
+   | 12 | `12-F-CS` | `cs` | Học máy, Khoa học dữ liệu & Mô phỏng | `CS-1` |
+   | 11 | `11-F` | `common` | Cơ sở dữ liệu quan hệ và ngôn ngữ SQL | `CSDL` |
+   | 11 | `11-F-ICT` | `ict` | Thực hành tạo và khai thác CSDL | `ICT-1` (đã bỏ phần "Kết nối thiết bị số") |
+   | 11 | `11-F-CS` | `cs` | Kĩ thuật lập trình, Cấu trúc dữ liệu & Thuật toán | `CS-2` |
+   | 10 | `10-F` | `common` | Lập trình cơ bản với Python | `LT` |
+
+   Tổng: lớp 12 có 7 chủ đề (5 chung, 1 ICT, 1 CS), lớp 11 có 3 (1 chung, 1 ICT, 1 CS), lớp 10 có 1 (chung). Chủ đề mới tạo trong CMS phải chọn lớp; mã nên theo cùng quy ước.
 5. **Dữ liệu mẫu thử nghiệm:** 2 bài học mẫu kèm câu kiểm tra nhanh, 10 câu hỏi mẫu (gồm cả `mcq` và `true_false_group`) và 1 đề thi minh họa rút gọn để kiểm thử toàn bộ luồng.
 6. **Không** seed tài khoản người dùng trong `seed.sql` cho môi trường production; admin đầu tiên tạo theo mục 9.5.
 
@@ -625,7 +639,8 @@ FROM anon, authenticated;
 ## 9. Tài khoản do giáo viên cấp: Supabase Auth & Edge Functions
 
 ### 9.1. Nguyên tắc
-- **Không có tự đăng ký.** Supabase Auth cấu hình `enable_signup = false`; mọi tài khoản (học sinh, giáo viên) do giáo viên hoặc admin cấp qua Edge Function.
+- **Không có tự đăng ký.** Supabase Auth cấu hình `enable_signup = false`; tài khoản học sinh do giáo viên (hoặc admin) cấp, tài khoản giáo viên do admin cấp, đều qua Edge Function.
+- **Học sinh là học sinh chung của mọi giáo viên:** không có phân quyền theo lớp; giáo viên cấp, đặt lại mật khẩu, khóa/mở khóa được **mọi** tài khoản học sinh.
 - **Đăng nhập bằng tên đăng nhập + mật khẩu.** Không thu thập, không tạo, không gửi thư tới email của học sinh hay giáo viên.
 - **Mật khẩu ban đầu dùng chung** cho cả danh sách được cấp trong một lần (giáo viên nhập trên form), **bắt buộc đổi ở lần đăng nhập đầu**.
 - **Quên mật khẩu:** không khôi phục qua email; giáo viên (hoặc admin) đặt lại mật khẩu tạm thời.
@@ -647,24 +662,33 @@ FROM anon, authenticated;
 
 | Function | Người được gọi | Chức năng |
 | :--- | :--- | :--- |
-| `provision-accounts` | `teacher` (chỉ lớp mình phụ trách, chưa lưu trữ), `admin` | Input: `{ role: 'student' \| 'teacher', class_id?, initial_password, rows: [{ username, full_name, track? }] }`. `teacher` chỉ được tạo `role = 'student'` vào lớp của mình; chỉ `admin` tạo được tài khoản `teacher` (không cần `class_id`) và tạo học sinh cho mọi lớp. Tối đa **200 dòng/lần**. Với từng dòng: chuẩn hóa `username`, kiểm tra định dạng, trùng trong tệp và trùng với `profiles`; gọi `auth.admin.createUser({ email: <username>@<LOGIN_ID_DOMAIN>, password: initial_password, email_confirm: true, app_metadata: { role, username, full_name, track } })` (trigger `handle_new_user` tạo `profiles` với `must_change_password = true`); với học sinh thêm `class_members`. Lỗi một dòng **không** dừng cả lô. Trả `{ created, duplicate, invalid, failed, results: [{ row, username, status: 'created' \| 'duplicate' \| 'invalid' \| 'error', message }] }`. Audit `accounts_provisioned` (lớp, số lượng, danh sách `username` — không có mật khẩu). |
-| `manage-account` | `teacher` (chỉ học sinh thuộc lớp mình), `admin` | `action`: `reset_password` (đặt mật khẩu tạm mới do giáo viên nhập, bật `must_change_password = true`), `lock` (cấm đăng nhập trong Auth bằng `ban_duration` + `profiles.is_active = false`), `unlock`. Giáo viên không thao tác được tài khoản `teacher`/`admin`. Audit `password_reset`, `account_locked`, `account_unlocked`. |
+| `provision-accounts` | `teacher`, `admin` | Input: `{ role: 'student' \| 'teacher', initial_password, require_password_change?: boolean, rows: [{ username, full_name, class_name?, track? }] }`. `teacher` chỉ được tạo `role = 'student'`; chỉ `admin` tạo được tài khoản `teacher`. `require_password_change` mặc định `true`; chỉ `admin` được đặt `false` (dùng cho tài khoản giáo viên dùng chung, mục 9.7). Tối đa **200 dòng/lần**. Với từng dòng: chuẩn hóa `username` (chữ thường) và `class_name` (`upper(btrim())`), kiểm tra định dạng, trùng trong tệp và trùng với `profiles`; gọi `auth.admin.createUser({ email: <username>@<LOGIN_ID_DOMAIN>, password: initial_password, email_confirm: true, app_metadata: { role, username, full_name, class_name, track } })` (trigger `handle_new_user` tạo `profiles`, `must_change_password` theo `require_password_change`). Lỗi một dòng **không** dừng cả lô. Trả `{ created, duplicate, invalid, failed, results: [{ row, username, status: 'created' \| 'duplicate' \| 'invalid' \| 'error', message }] }`. Audit `accounts_provisioned` (số lượng, các `class_name`, danh sách `username` — không có mật khẩu). |
+| `manage-account` | `teacher` (mọi tài khoản `student`), `admin` (mọi tài khoản) | `action`: `reset_password` (đặt mật khẩu tạm mới do người gọi nhập, bật `must_change_password = true`; riêng tài khoản giáo viên dùng chung do admin đặt lại có thể giữ `false`), `lock` (cấm đăng nhập trong Auth bằng `ban_duration` + `profiles.is_active = false`), `unlock`. `teacher` không thao tác được tài khoản `teacher`/`admin`. Audit `password_reset`, `account_locked`, `account_unlocked`. |
 | `change-password` | Chính người dùng | Input `{ current_password, new_password }`. Xác minh mật khẩu hiện tại; mật khẩu mới ≥ 8 ký tự và **khác** mật khẩu hiện tại; cập nhật qua Admin API và đặt `profiles.must_change_password = false`. Dùng cho cả lần đổi bắt buộc đầu tiên và đổi mật khẩu thông thường. Đây là **cách duy nhất** tắt `must_change_password`. |
 
 ### 9.4. Tệp mẫu cấp tài khoản
 - Tệp mẫu tải về tại trang cấp tài khoản: `public/templates/mau-cap-tai-khoan.xlsx` và `public/templates/mau-cap-tai-khoan.csv` (UTF-8 BOM), kèm 1 dòng ví dụ.
-- Cột: `ten_dang_nhap` (bắt buộc, `^[a-z0-9._]{3,32}$` sau khi chuyển chữ thường), `ho_ten` (bắt buộc), `dinh_huong` (`CS` hoặc `ICT`, bắt buộc với học sinh). **Không có cột email, không có cột mật khẩu** (mật khẩu ban đầu nhập một lần trên form).
+- Cột: `ten_dang_nhap` (bắt buộc, `^[a-z0-9._]{3,32}$` sau khi chuyển chữ thường), `ho_ten` (bắt buộc), `lop` (tùy chọn, vd `12A1` — ghi vào `profiles.class_name`), `dinh_huong` (`CS` hoặc `ICT`, bắt buộc với học sinh). **Không có cột email, không có cột mật khẩu** (mật khẩu ban đầu nhập một lần trên form).
 - Frontend đọc tệp (`papaparse` cho CSV, `read-excel-file` cho XLSX), validate bằng Zod, hiển thị **bảng xem trước + lỗi từng dòng** trước khi gửi tới `provision-accounts`; sau khi gửi hiển thị kết quả từng dòng và cho tải về danh sách kết quả (không chứa mật khẩu).
 
 ### 9.5. Tạo admin đầu tiên (bootstrap)
 Thực hiện một lần, thủ công, bởi người quản trị hệ thống:
 1. Supabase Dashboard → Authentication → *Add user*: định danh `admin@<LOGIN_ID_DOMAIN>`, mật khẩu mạnh, đánh dấu đã xác nhận; đặt `app_metadata = { "role": "admin", "username": "admin", "full_name": "..." }`.
 2. SQL Editor: `UPDATE profiles SET must_change_password = false WHERE username = 'admin';` (chạy bằng vai trò `postgres` nên trigger bảo vệ cho phép).
-3. Sau đó admin dùng `/admin/users` để cấp tài khoản giáo viên.
+3. Sau đó admin dùng `/admin/users` để cấp **tài khoản giáo viên dùng chung** (mục 9.7).
 
 ### 9.6. Rủi ro của mật khẩu ban đầu dùng chung & biện pháp
 - Trước khi học sinh đổi mật khẩu, bạn cùng lớp biết mật khẩu chung có thể đăng nhập thay. Biện pháp:
   - `private.assert_can_use()` chặn mọi RPC khi `must_change_password = true`; frontend chuyển thẳng tới `/change-password`.
   - Khuyến nghị giáo viên phát tài khoản và cho học sinh đăng nhập, đổi mật khẩu **ngay trong tiết học**.
-  - Bảng tiến độ lớp hiển thị học sinh **chưa đổi mật khẩu** (`must_change_password`) để giáo viên nhắc hoặc đặt lại.
+  - Bảng tiến độ học sinh hiển thị học sinh **chưa đổi mật khẩu** (`must_change_password`) để giáo viên nhắc hoặc đặt lại.
 - Mỗi lần cấp nên dùng mật khẩu ban đầu khác nhau giữa các lớp/đợt.
+
+### 9.7. Tài khoản giáo viên dùng chung
+- Theo quyết định của chủ dự án, các giáo viên **dùng chung 1 tài khoản `teacher`** (ví dụ tên đăng nhập `giaovien`). Hệ thống không giới hạn số tài khoản `teacher`; admin có thể cấp thêm tài khoản riêng sau này mà không phải sửa thiết kế.
+- Admin tạo tài khoản này qua `/admin/users` với `require_password_change = false`, để giáo viên đầu tiên đăng nhập không vô tình đổi mật khẩu làm các thầy cô khác bị khóa ngoài.
+- **Vẫn giữ 1 tài khoản `admin` riêng** (tổ trưởng / người quản trị): nếu mật khẩu tài khoản chung bị lộ hoặc bị đổi nhầm, admin đặt lại được qua `manage-account`.
+- Trang `/change-password` hiển thị cảnh báo khi người dùng có `role = 'teacher'`: "Tài khoản này đang được nhiều thầy cô dùng chung — đổi mật khẩu cần báo cho cả tổ."
+- **Đánh đổi cần biết:**
+  - `audit_logs.actor_id` chỉ cho biết thao tác do tài khoản giáo viên chung thực hiện, **không** phân biệt được thầy/cô nào.
+  - Tài khoản chung có quyền rộng (xem mọi học sinh, đặt lại mật khẩu học sinh, sửa/xóa nội dung, xem đáp án). Nên đặt mật khẩu mạnh, không lưu trên máy dùng chung của phòng máy, và đổi mật khẩu đầu mỗi năm học hoặc khi có giáo viên chuyển công tác.
