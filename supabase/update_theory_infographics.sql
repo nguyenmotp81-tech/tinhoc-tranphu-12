@@ -1,5 +1,5 @@
 -- ============================================================================
--- BƯỚC 1/2: CẬP NHẬT 11 CHỦ ĐỀ THEO LỚP + 31 BÀI LÝ THUYẾT TRỰC QUAN & INFOGRAPHIC
+-- BƯỚC 1/2: CẬP NHẬT 11 CHỦ ĐỀ THEO LỚP + 31 BÀI LÝ THUYẾT TRỰC QUAN (SƠ ĐỒ, VÍ DỤ & INFOGRAPHIC)
 -- Dán toàn bộ tệp này vào Supabase SQL Editor và bấm Run (chạy lại an toàn).
 -- ============================================================================
 
@@ -1296,6 +1296,11 @@ BEGIN
 | **Hiện trạng** | **Đang phổ biến** trong mọi ứng dụng hiện nay | **Chưa xuất hiện** ngoài thực tế (đang nghiên cứu) |
 | **Ví dụ** | MYCIN (y tế), AlphaGo, Siri, Google Translate, ChatGPT | Chưa có hệ thống đạt chuẩn AGI hoàn chỉnh |
 
+## 💡 Ví dụ minh họa
+- **Ví dụ phân biệt AI vs Thiết bị tự động thường:**
+  - *Có phải AI:* **Camera nhận dạng khuôn mặt mở khóa điện thoại** (học đặc trưng khuôn mặt từ dữ liệu, nhận diện được ngay cả khi đổi góc chụp/ánh sáng) → **AI hẹp (ANI)**.
+  - *Không phải AI:* **Máy điều hòa tự ngắt khi đạt 26°C** → chỉ so sánh ngưỡng cảm biến cố định, không có khả năng học hay suy luận.
+
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nhầm ChatGPT / xe tự hành là AI tổng quát (AGI):** Sai! Mọi hệ thống AI hiện nay (kể cả ChatGPT) vẫn thuộc **AI hẹp (ANI)**.
 - **⚠️ Nhầm máy giặt / nồi cơm hẹn giờ là AI:** Các thiết bị chỉ chạy theo luật cố định cài sẵn, **không có khả năng học từ dữ liệu**, không phải AI.
@@ -1348,6 +1353,10 @@ BEGIN
   │ 5. AN TOÀN & PHÁP LÍ → AI không tự chịu trách nhiệm    │
   └──────────────────────────────────────────────────────┘
 ```
+
+## 💡 Ví dụ minh họa
+- **Tình huống thực tế (Y tế & An toàn):** Bác sĩ dùng hệ thống AI đọc ảnh chụp phổi phát hiện nốt mờ nghi ngờ, nhưng **bác sĩ vẫn là người kiểm chứng, chẩn đoán cuối cùng và chịu trách nhiệm pháp lí**.
+- **Tình huống phòng tránh Deepfake:** Nhận cuộc gọi video từ "người thân" vay tiền gấp có biểu cảm hơi cứng → **tắt máy và gọi trực tiếp số điện thoại đã lưu** để xác minh trước khi chuyển khoản.
 
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Cho rằng AI có thể tự chịu trách nhiệm pháp lí:** Sai! AI **không có tư cách pháp nhân**; trách nhiệm luôn thuộc về con người/tổ chức vận hành.
@@ -1406,6 +1415,11 @@ BEGIN
 | **Hub** | Kết nối các máy trong LAN nhưng **phát quảng bá (broadcast)** tới mọi cổng | Dễ xung đột, kém bảo mật hơn Switch |
 | **Access Point (WAP)** | **Điểm truy cập không dây** phát sóng Wi-Fi tạo mạng **WLAN** | Mở rộng vùng phủ sóng không dây |
 
+## 💡 Ví dụ minh họa
+- **Bài toán phòng Tin học 40 máy bàn + 1 máy in:**
+  - Kết nối 40 máy tính và máy in thành mạng **LAN** bằng **cáp xoắn đôi (RJ45)** cắm vào **Switch** (hoạt động theo địa chỉ MAC).
+  - Để cả phòng ra được Internet, nối Switch với **Router** và **Modem** của nhà mạng (ISP); muốn thêm Wi-Fi cho laptop/điện thoại thì gắn thêm **Access Point (WAP)**.
+
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nhầm Switch với Router:** Trong cùng 1 phòng máy **LAN** dùng **Switch** (theo MAC); nối **khác mạng / ra Internet** dùng **Router** (theo IP).
 - **⚠️ Nhầm Switch với Hub:** Switch gửi đúng tới máy đích (giảm xung đột); Hub phát tràn tới tất cả các cổng.
@@ -1460,6 +1474,12 @@ BEGIN
 | **Độ dài** | **32 bit** (4 nhóm thập phân `0–255`) | **128 bit** (8 nhóm hệ 16) | **48 bit** (6 cặp hệ 16) |
 | **Ví dụ** | `192.168.1.10` | `2001:0db8::1` | `00:1A:2B:3C:4D:5E` |
 | **Tính chất** | Có thể thay đổi khi đổi mạng | Không gian cực lớn | Gắn cứng vào card mạng (NIC) |
+
+## 💡 Ví dụ minh họa
+- **Ví dụ kiểm tra nhanh IPv4 hợp lệ:**
+  - `192.168.1.105` → **Hợp lệ** (đủ 4 nhóm số nguyên trong đoạn `0–255`).
+  - `192.168.260.1` → **Không hợp lệ** (vì `260 > 255`).
+- **Ví dụ gửi tệp báo cáo 10 MB qua mạng:** **TCP** cắt tệp thành nhiều gói nhỏ đánh số `1, 2, 3...` và kiểm tra đủ gói khi nhận; **IP** gắn địa chỉ IP máy gửi/máy nhận để các Router dẫn đường tới đúng đích.
 
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Địa chỉ IPv4 không hợp lệ:** Mỗi số trong 4 nhóm của IPv4 chỉ nằm từ **`0` đến `255`** (ví dụ `192.168.300.1` là **SAI** vì `300 > 255`).
@@ -1550,6 +1570,9 @@ BEGIN
 - **Dữ liệu di động (4G/5G):** Qua SIM nhà mạng; có thể bật **Mobile Hotspot** phát Wi-Fi cho máy tính.
 - **Mạng LAN có dây:** Qua cáp chuyển đổi **USB-C sang RJ45**.
 
+## 💡 Ví dụ minh họa
+- **Tình huống lớp học:** Thầy giáo chia sẻ thư mục `DeOnThi12` trên máy chủ cho 40 máy học sinh tải về làm bài nhưng **không cho học sinh sửa hoặc xóa đề gốc** → Chọn **Properties → Sharing → Permissions → tích `Read`** (bỏ tích `Change` và `Full Control`).
+
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Máy in nối USB vào máy giáo viên:** Khi máy giáo viên **tắt nguồn**, các máy trạm khác trong LAN **không in được** (khác với máy in mạng nối trực tiếp vào Switch).
 - **⚠️ Tín hiệu Wi-Fi:** Bị suy giảm khi xa Access Point hoặc có nhiều tường bê tông/vật cản kim loại.
@@ -1599,6 +1622,11 @@ BEGIN
 2. **Đồng cảm:** Đặt mình vào vị trí người khác trước khi bình luận; không hùa theo đám đông chế giễu (*bắt nạt mạng*).
 3. **Kiểm chứng:** Không chia sẻ tin đồn thất thiệt, tin giật gân chưa xác thực.
 4. **Hỗ trợ tích cực:** Lan tỏa thông tin hữu ích, lên tiếng bảo vệ hoặc báo cáo hành vi xấu độc.
+
+## 💡 Ví dụ minh họa
+- **So sánh 2 cách ứng xử khi thấy bạn đăng quan điểm chưa đúng trong nhóm lớp:**
+  - ❌ *Thiếu nhân văn:* Bình luận công khai chế giễu, miệt thị hoặc chia sẻ sang nhóm khác để đám đông công kích.
+  - ✅ *Nhân văn:* Nhắn tin riêng góp ý lịch sự kèm nguồn tài liệu chính xác, tôn trọng danh dự của bạn.
 
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nhầm lẫn "Phê bình gay gắt công khai bạn cùng lớp trên Facebook là thẳng thắn":** Đây là hành vi **thiếu nhân văn**; góp ý nên trao đổi riêng nhẹ nhàng, tôn trọng danh dự người khác.
@@ -1653,6 +1681,10 @@ BEGIN
 | Dùng tài khoản ảo (ẩn danh) tung tin giả, vu khống, xúc phạm danh dự | **Vi phạm Luật An ninh mạng** — vẫn bị truy cứu trách nhiệm pháp lí |
 | Sao chép bài viết/ảnh của tác giả khác làm của mình, không ghi nguồn | **Vi phạm quyền sở hữu trí tuệ / bản quyền số** |
 | Trích dẫn nguồn rõ ràng, dùng tài nguyên có giấy phép mở (Creative Commons) | **Đúng pháp luật & văn hóa số** |
+
+## 💡 Ví dụ minh họa
+- **Tình huống làm bài thuyết trình Tin học:** Bạn An lấy 2 biểu đồ từ báo điện tử uy tín và ảnh chụp của tác giả khác đưa vào slide.
+  - ✅ *Đúng bản quyền:* Ghi rõ **`Nguồn: Tên tác giả / Tên báo, năm xuất bản`** ngay dưới biểu đồ và ưu tiên ảnh giấy phép mở (Creative Commons).
 
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nghĩ dùng tài khoản ẩn danh thì không bị pháp luật xử lí:** **SAI!** Cơ quan chức năng hoàn toàn truy vết được danh tính thật để xử phạt hành chính hoặc truy cứu hình sự.
@@ -1745,6 +1777,11 @@ BEGIN
 | **Đậm / Nghiêng** | `<b>` / `<strong>`, `<i>` / `<em>` | In đậm (`strong` nhấn mạnh ngữ nghĩa) · In nghiêng (`em` nhấn mạnh) |
 | **Chỉ số** | `<sub>`, `<sup>` | `H<sub>2</sub>O` → H₂O (chỉ số dưới) · `x<sup>2</sup>` → x² (chỉ số trên) |
 | **Gạch chân / Đánh dấu** | `<u>`, `<mark>` | Gạch chân văn bản · Tô sáng (highlight) |
+
+## 💡 Ví dụ minh họa
+- **Hiển thị công thức Hóa học & Toán học trong HTML:**
+  - Đoạn mã `<p>Nước là <strong>H<sub>2</sub>O</strong>, diện tích là <em>100 m<sup>2</sup></em>.</p>`
+  - Kết quả trên trình duyệt: Nước là **H₂O**, diện tích là *100 m²*.
 
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nhầm `<title>` nằm trong `<body>`:** Sai! `<title>` và `<meta>` đặt bên trong **`<head>`**; tiêu đề bài viết hiển thị trong trang dùng **`<h1>`..`<h6>`**.
@@ -1900,6 +1937,16 @@ BEGIN
 ├──────────────────────────────────┴─────────────────────┤
 │  <footer>  Bản quyền, địa chỉ liên hệ cuối trang       │
 └────────────────────────────────────────────────────────┘
+```
+
+## 💡 Ví dụ minh họa
+```html
+<!-- Chèn ảnh + video có ảnh bìa và nút điều khiển + nhúng bản đồ -->
+<img src="truong-tran-phu.jpg" alt="Cổng trường THPT Trần Phú" width="480">
+<video width="560" controls poster="bia-video.jpg">
+  <source src="gioi-thieu-clb.mp4" type="video/mp4">
+</video>
+<iframe src="https://tranphu.edu.vn" width="600" height="350"></iframe>
 ```
 
 ## ⚠️ Bẫy hay gặp trong đề thi
@@ -2061,6 +2108,20 @@ h1 {
 }
 ```
 
+## 💡 Ví dụ minh họa
+```html
+<head>
+  <style>
+    h2 { color: #1d4ed8; text-align: center; }   /* Tiêu đề màu xanh dương, căn giữa */
+    p  { font-size: 16px; font-style: italic; }  /* Chữ cỡ 16px, in nghiêng */
+  </style>
+</head>
+<body>
+  <h2>Ôn thi Tốt nghiệp Tin học 12</h2>
+  <p style="color: red;">Đoạn này chữ màu đỏ vì Inline CSS ưu tiên cao hơn Internal CSS!</p>
+</body>
+```
+
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nhầm `color` với `font-color` / `text-color`:** CSS **CHỈ** dùng **`color`** để chỉnh màu chữ (không có `font-color`).
 - **⚠️ Nhầm cách liên kết External CSS:** Dùng **`<link rel="stylesheet" href="style.css">`** trong `<head>` (không dùng `src=` và không dùng thẻ `<a>`).
@@ -2155,6 +2216,18 @@ h1 {
 }
 ```
 
+## 💡 Ví dụ minh họa
+- **Bài toán tính độ ưu tiên CSS (rất hay gặp trong đề thi):**
+```html
+<style>
+  p { color: black; }          /* Độ ưu tiên: 1 (Thẻ) */
+  .chu-xanh { color: blue; }   /* Độ ưu tiên: 10 (Class) */
+  #dac-biet { color: green; }  /* Độ ưu tiên: 100 (ID) → THẮNG! */
+</style>
+<p id="dac-biet" class="chu-xanh">Dòng chữ này có màu gì?</p>
+```
+→ Kết quả hiển thị màu **xanh lá (`green`)** vì bộ chọn ID `#dac-biet` ưu tiên cao hơn `.class` và thẻ `p`.
+
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nhầm `padding` và `margin`:** **`padding`** nằm **bên trong** đường viền (đẩy chữ khỏi viền); **`margin`** nằm **bên ngoài** đường viền (tạo khoảng cách giữa hai phần tử).
 - **⚠️ Nhầm `.` (class) và `#` (id):** **Dấu chấm `.`** = `class` (dùng lại nhiều lần); **Dấu thăng `#`** = `id` (duy nhất).
@@ -2200,6 +2273,9 @@ h1 {
 | **Ngành học liên quan** | Kĩ thuật sửa chữa lắp ráp máy tính (Cao đẳng/Trung cấp nghề), Công nghệ kĩ thuật máy tính, Công nghệ thông tin. |
 | **Nhu cầu nhân lực** | Ổn định và cao tại doanh nghiệp, trường học, bệnh viện, trung tâm bảo hành nhờ số lượng thiết bị số ngày càng lớn. |
 
+## 💡 Ví dụ minh họa
+- **Tình huống thực tế của Kĩ thuật viên bảo trì máy tính:** Máy tính phòng kế toán khởi động chậm và báo lỗi thiếu bộ nhớ. Kĩ thuật viên kiểm tra phần cứng → nâng cấp ổ cứng HDD lên **SSD**, nâng cấp **RAM**, cài lại hệ điều hành, sao lưu dữ liệu và hướng dẫn nhân viên cách sử dụng an toàn.
+
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nhầm việc của Kĩ thuật viên sửa chữa với Kĩ sư quản trị mạng:** Kĩ thuật viên sửa chữa tập trung vào **máy tính cá nhân, linh kiện, cài phần mềm & hỗ trợ người dùng**; còn thiết kế hạ tầng mạng, tường lửa, bảo mật hệ thống lớn thuộc **Nhóm nghề Quản trị**.
 
@@ -2242,6 +2318,12 @@ h1 {
 - Tra cứu **chương trình đào tạo** (chuẩn đầu ra, tổ hợp xét tuyển) trên cổng thông tin các trường ĐH/CĐ uy tín.
 - Đọc **tin tuyển dụng thực tế** để biết yêu cầu chứng chỉ (CCNA, CompTIA, AWS...) và kĩ năng ngoại ngữ.
 - Giao lưu trao đổi qua các kênh truyền thông số đáng tin cậy với thầy cô, cựu học sinh, chuyên gia.
+
+## 💡 Ví dụ minh họa
+- **Phân vai xử lí sự cố tại doanh nghiệp:**
+  - *Đứt kết nối mạng giữa 2 tầng lầu, cần cấu hình lại Router/Switch* → **Kĩ sư Quản trị mạng**.
+  - *Phát hiện dấu hiệu truy cập trái phép, tấn công mã độc đòi tiền chuộc* → **Chuyên viên Bảo mật hệ thống thông tin**.
+  - *Máy chủ CSDL quá tải, cần sao lưu và phục hồi dữ liệu* → **Quản trị & Bảo trì hệ thống**.
 
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nhầm "Quản trị mạng phải tự lập trình ứng dụng di động / thiết kế web thương mại":** Sai! Quản trị mạng tập trung **vận hành, phân quyền, bảo vệ và khắc phục sự cố hạ tầng mạng**.
@@ -2326,6 +2408,14 @@ h1 {
 | **Xuất bản** | Xuất ra thư mục tĩnh (`index.html` + `assets/`) rồi tải lên hosting | Bấm **Publish** là có đường link công khai ngay |
 | **Điểm chung** | Không cần tự gõ toàn bộ HTML/CSS, tự động tối ưu giao diện điện thoại (Responsive) | |
 
+## 💡 Ví dụ minh họa
+- **Sơ đồ website Câu lạc bộ Tin học (4 trang con):**
+  - **Trang chủ (`index.html`):** Banner giới thiệu + 3 bài viết nổi bật.
+  - **Giới thiệu:** Mục tiêu CLB, danh sách thành viên.
+  - **Hoạt động:** Bộ sưu tập ảnh cuộc thi lập trình.
+  - **Liên hệ:** Biểu mẫu đăng kí + bản đồ trường.
+  - Thanh điều hướng đặt cố định ở **Header** của cả 4 trang để chuyển qua lại bằng 1 cú nhấp.
+
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Chỉ đặt Thanh điều hướng (Menu) ở Trang chủ:** Sai! Menu cần hiển thị **nhất quán ở tất cả các trang con** để người xem chuyển trang dễ dàng.
 - **⚠️ Nghĩ phần mềm tạo web bắt buộc phải viết toàn bộ code CSS bằng tay:** Sai! Phần mềm cung cấp sẵn **Theme** và **khối mẫu (Block)** kéo thả.
@@ -2366,6 +2456,12 @@ h1 {
 | Thu thập đăng kí CLB / Góp ý | **Biểu mẫu (Form / Google Forms)** | Đặt ở trang Liên hệ hoặc khu vực nội dung chính (không nhét chật vào chân trang) |
 | Chỉ đường tới trường / cửa hàng | **Nhúng Bản đồ (Google Maps)** | Cho phép phóng to, thu nhỏ, xem chỉ đường trực tiếp |
 | Kiểm tra trước khi công khai | **Xem trước (Preview)** trên PC, Tablet, Mobile | Soát lỗi chính tả, vỡ khung, liên kết hỏng |
+
+## 💡 Ví dụ minh họa
+- **Tình huống tối ưu trang web du lịch địa phương:**
+  - Có 15 ảnh danh lam thắng cảnh → dùng **Băng chuyền ảnh (Image Carousel / Gallery)** thay vì xếp 15 ảnh khổng lồ dọc trang.
+  - Có video giới thiệu 5 phút trên YouTube → **dán đường link YouTube (Embed)** giúp trang web tải dưới 2 giây.
+  - Bấm **Preview (Mobile & Desktop)** kiểm tra không vỡ khung → bấm **Publish** lấy đường dẫn chia sẻ.
 
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nhầm cách chia sẻ website duy nhất là gửi tệp `.html` qua email:** Sai! Cần **xuất bản (Publish)** lên máy chủ lưu trữ (Google Sites, GitHub Pages, Vercel...) để mọi người truy cập qua đường dẫn URL.
@@ -2449,6 +2545,11 @@ h1 {
 | **Dữ liệu huấn luyện** | **Có nhãn (đáp án sẵn)** do con người/hệ thống gắn | **Không có nhãn** |
 | **2 bài toán tiêu biểu** | • **Phân loại (Classification):** Lọc thư rác (Spam/Thường), chẩn đoán bệnh<br>• **Hồi quy (Regression):** Dự đoán giá nhà, nhiệt độ | • **Phân cụm (Clustering):** Gom nhóm khách hàng theo hành vi mua sắm<br>• Phát hiện bất thường |
 
+## 💡 Ví dụ minh họa
+- **Phân loại nhanh 2 bài toán thực tế:**
+  - *Bài toán 1 (Học có giám sát):* Huấn luyện trên 10 000 email đã đánh nhãn `Spam` / `Bình thường` để lọc thư rác tự động.
+  - *Bài toán 2 (Học không giám sát):* Gom 50 000 khách hàng chưa gắn nhãn thành 4 nhóm theo mức chi tiêu và khung giờ mua sắm (Phân cụm).
+
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Cho rằng lọc thư rác là học không giám sát:** Sai! Tập email huấn luyện đã được gắn nhãn *Thư rác / Thư thường* → **Học có giám sát**.
 - **⚠️ Cho rằng mô hình học máy dự đoán chính xác tuyệt đối 100%:** Sai! Mô hình học máy hoạt động theo xác suất và phụ thuộc chất lượng dữ liệu, luôn có sai số nhất định.
@@ -2504,6 +2605,9 @@ h1 {
 - **GPU / TPU:** Xử lí **song song** hàng nghìn phép toán ma trận cùng lúc → rút ngắn thời gian phân tích & huấn luyện mô hình.
 - **Điện toán đám mây (Cloud):** Lưu trữ và tính toán phân tán linh hoạt trên nhiều máy chủ.
 - **Công cụ tiêu biểu:** Python (Pandas, Scikit-learn), Excel (**PivotTable**), SAS, SPSS, Power BI.
+
+## 💡 Ví dụ minh họa
+- **Ví dụ thực tế ứng dụng Khoa học dữ liệu:** Sàn thương mại điện tử thu thập hàng triệu lượt xem và giỏ hàng mỗi giờ (**Volume + Velocity**), gồm cả bảng đơn hàng, ảnh sản phẩm và bình luận văn bản (**Variety**), chạy phân tích trên **điện toán đám mây + GPU** để tự động gợi ý đúng món hàng khách đang tìm (**Value**).
 
 ## ⚡ Ghi nhớ trong 30 giây
 1. **Khoa học dữ liệu** = Toán/Thống kê + Khoa học máy tính + Tri thức chuyên ngành → **Hỗ trợ con người ra quyết định** (không thay thế con người).
@@ -2583,6 +2687,11 @@ h1 {
 | **Flight Simulator** | Hàng không | Đào tạo phi công xử lí thời tiết xấu, sự cố động cơ an toàn |
 | **Mô phỏng va chạm / Y khoa / Thời tiết** | Công nghiệp, Y tế, Khí tượng | Kiểm tra độ an toàn ô tô, tập phẫu thuật, dự báo đường đi bão |
 
+## 💡 Ví dụ minh họa
+- **Ví dụ trong học tập THPT:**
+  - Học Vật lí về mạch điện xoay chiều mà sợ chập cháy dụng cụ → Mở **PhET**, lắp bóng đèn, điện trở, pin ảo và tăng giảm hiệu điện thế ngay trên màn hình.
+  - Học Tin học về mạng LAN 10 máy + 1 Router → Mở **Cisco Packet Tracer**, kéo thả thiết bị, gán IP `192.168.1.x` và gửi gói tin `ping` kiểm tra thông mạng.
+
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Cho rằng mô phỏng luôn thay thế hoàn toàn thực nghiệm thật 100%:** Mô phỏng dựa trên mô hình toán học gần đúng — giúp tối ưu và giảm rủi ro trước khi kiểm chứng ngoài thực tế.
 
@@ -2659,6 +2768,12 @@ h1 {
 | **Cột (Column)** | **Trường (Field) / Thuộc tính** | Lưu 1 đặc trưng cùng kiểu dữ liệu (vd: `HoTen`, `NgaySinh`) |
 | **Khóa chính (PK)** | Primary Key | **Duy nhất** (không trùng) và **khác rỗng (`NOT NULL`)** — nhận diện duy nhất mỗi bản ghi |
 | **Khóa ngoài (FK)** | Foreign Key | Cột ở bảng con **tham chiếu tới Khóa chính** của bảng cha để tạo liên kết |
+
+## 💡 Ví dụ minh họa
+- **CSDL quản lí điểm gồm 2 bảng:**
+  - `HOCSINH(MaHS [PK], HoTen, Lop)` — 1 học sinh có mã `HS01` duy nhất.
+  - `DIEM(Id [PK], MaHS [FK], MonHoc, DiemSo)` — cột `MaHS` là khóa ngoài tham chiếu `HOCSINH.MaHS`.
+  - **Toàn vẹn tham chiếu:** Nếu bảng `HOCSINH` chưa có mã `HS99`, hệ QTCSDL sẽ **từ chối** thêm điểm cho `HS99` vào bảng `DIEM`.
 
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Nhầm Hàng là Thuộc tính:** Sai! **Hàng = Bản ghi (Bộ)**; **Cột = Trường (Thuộc tính)**.
@@ -2808,6 +2923,12 @@ SELECT HoTen, Diem FROM HOCSINH WHERE Lop = '12A1' ORDER BY Diem DESC;
 2. **Phân quyền theo vai trò (Đặc quyền tối thiểu):** Học sinh chỉ xem điểm của mình; chỉ giáo viên/quản trị mới được nhập/sửa.
 3. **Mã hóa dữ liệu & Ghi nhật kí (Log):** Bảo vệ mật khẩu, lưu vết truy cập để kiểm tra khi có sự cố.
 4. **Sao lưu định kì (Backup):** Phục hồi dữ liệu khi hỏng ổ cứng hoặc bị mã độc tấn công.
+
+## 💡 Ví dụ minh họa
+- **Nhận diện nhanh 3 nhóm lệnh SQL:**
+  - `CREATE TABLE LOP (...)` → **DDL** (tạo cấu trúc bảng).
+  - `INSERT INTO LOP VALUES ('12A1', 42)` → **DML** (thêm dữ liệu).
+  - `GRANT SELECT ON DIEM TO hs_role` → **DCL** (phân quyền chỉ xem cho học sinh).
 
 ## ⚡ Ghi nhớ trong 30 giây
 1. **DDL** (`CREATE/ALTER/DROP`) = Cấu trúc · **DML** (`SELECT/INSERT/UPDATE/DELETE`) = Dữ liệu · **DCL** (`GRANT/REVOKE`) = Phân quyền.
@@ -3161,6 +3282,13 @@ print(a[1][2])   # In ra 8 (hàng 1, cột 2)
 - **Làm mịn dần (Top-down):** Phân rã bài toán lớn thành các mô-đun con độc lập → nhiều người làm song song, dễ bảo trì & tái sử dụng.
 - **Kiểm thử (Testing):** Giúp **phát hiện lỗi và tăng độ tin cậy**, nhưng **KHÔNG chứng minh tuyệt đối** chương trình đúng với mọi dữ liệu. Bộ test tốt phải phủ **trường hợp biên** (mảng rỗng `[]`, đầu mảng, cuối mảng, không tìm thấy).
 
+## 💡 Ví dụ minh họa
+- **Ví dụ thiết kế bộ test (Test-suite) cho hàm tìm `x` trong mảng tăng dần `a`:**
+  - `TC1: a = [], x = 5` *(mảng rỗng — biên dưới)* → trả về `-1`.
+  - `TC2: a = [2, 5, 9], x = 2` *(ở đầu mảng)* → trả về `0`.
+  - `TC3: a = [2, 5, 9], x = 9` *(ở cuối mảng)* → trả về `2`.
+  - `TC4: a = [2, 5, 9], x = 7` *(không tồn tại)* → trả về `-1`.
+
 ## ⚡ Ghi nhớ trong 30 giây
 1. **Stack = LIFO** (Vào sau ra trước) · **Queue = FIFO** (Vào trước ra trước).
 2. **Mảng** truy cập `O(1)`; **Danh sách liên kết** truy cập `O(n)` nhưng chèn/xóa linh hoạt.
@@ -3212,6 +3340,15 @@ elif diem >= 6.5:
     print("Khá")
 else:
     print("Đạt / Cần cố gắng")
+```
+
+## 💡 Ví dụ minh họa
+```python
+a = 17
+b = 5
+print(a // b)   # 3  (phần nguyên)
+print(a % b)    # 2  (phần dư)
+print(a / b)    # 3.4 (chia thực → luôn kiểu float)
 ```
 
 ## ⚠️ Bẫy hay gặp trong đề thi
@@ -3272,6 +3409,16 @@ while n > 0:
     tong += n % 10         # Lấy chữ số cuối
     n //= 10               # Bỏ chữ số cuối
 print(tong)                # Kết quả: 10
+```
+
+## 💡 Ví dụ minh họa
+```python
+s = "TinHoc12"
+print(len(s))     # 8
+print(s[0:3])     # "Tin" (chỉ số 0, 1, 2)
+a = [2, 4, 6, 8]
+a.append(10)
+print(a[-1])      # 10 (phần tử cuối cùng)
 ```
 
 ## ⚠️ Bẫy hay gặp trong đề thi
@@ -3360,6 +3507,15 @@ print(tinh_tong(3))             # Dùng b mặc định = 5 → 8
 | **`return` vs `print()`** | `return` trả giá trị để gán vào biến/tính tiếp và **dừng hàm**; `print()` chỉ in ra màn hình (hàm không có `return` trả về `None`) |
 | **Biến cục bộ vs Toàn cục** | Biến tạo **bên trong hàm** chỉ dùng được trong hàm; muốn **sửa** biến toàn cục bên trong hàm phải khai báo **`global ten_bien`** |
 | **Tham số vs Đối số** | **Tham số** khai báo trong `def f(a, b)`; **Đối số** là giá trị truyền vào khi gọi `f(3, 4)` |
+
+## 💡 Ví dụ minh họa
+```python
+def tinh_tb(a, b):
+    return (a + b) / 2
+
+tb = tinh_tb(8, 9)   # tb = 8.5 (nhận được giá trị nhờ return)
+print("Điểm TB:", tb)
+```
 
 ## ⚠️ Bẫy hay gặp trong đề thi
 - **⚠️ Gọi `kq = ham_chi_co_print()`:** Hàm chỉ có `print()` mà không có `return` sẽ trả về **`None`**.
