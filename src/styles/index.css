@@ -21,3 +21,24 @@
     color: #0f172a;
   }
 }
+
+/* Khung chương trình trong bài học/câu hỏi: thanh trượt luôn dễ thấy */
+.code-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #64748b #0d1117;
+}
+.code-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.code-scroll::-webkit-scrollbar-track {
+  background: #0d1117;
+}
+.code-scroll::-webkit-scrollbar-thumb {
+  background-color: #64748b;
+  border-radius: 9999px;
+  border: 2px solid #0d1117;
+}
+.code-scroll::-webkit-scrollbar-corner {
+  background: #0d1117;
+}

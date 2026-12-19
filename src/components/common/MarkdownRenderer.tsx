@@ -61,7 +61,8 @@ function CodeBlockWrapper({
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 text-[13px] leading-relaxed text-slate-100">
+      {/* Giữ nguyên xuống dòng/thụt lề; dòng dài cuộn ngang, chương trình dài cuộn dọc */}
+      <pre className="code-scroll max-h-[26rem] overflow-auto overscroll-contain whitespace-pre p-4 font-mono text-[13px] leading-relaxed text-slate-100 [tab-size:4]">
         {children}
       </pre>
     </div>
