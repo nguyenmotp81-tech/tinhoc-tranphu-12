@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFF"/>
+      <stop offset="50%" stop-color="#F1F5FF"/>
+      <stop offset="100%" stop-color="#EEF2FF"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="indigoGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1E3A8A" flood-opacity="0.08"/>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#CBD5E1" stroke-width="0.6" stroke-opacity="0.35"/>
+    </pattern>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+
+  <!-- Decorative corner accents -->
+  <circle cx="80" cy="70" r="140" fill="#2563EB" opacity="0.05"/>
+  <circle cx="1520" cy="840" r="180" fill="#F59E0B" opacity="0.07"/>
+
+  <!-- Top Header Banner -->
+  <rect x="210" y="34" width="1180" height="96" rx="22" fill="#FFFFFF" filter="url(#cardShadow)" stroke="#DBEAFE" stroke-width="2"/>
+  <rect x="210" y="34" width="1180" height="8" rx="4" fill="url(#blueGrad)"/>
+  <text x="800" y="84" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="36" font-weight="800" fill="#0F172A" letter-spacing="0.5">TRÍ TUỆ NHÂN TẠO (AI)</text>
+  <text x="800" y="114" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#4F46E5">5 Đặc Trưng Cốt Lõi &amp; Phân Loại AI — Tin Học 12</text>
+
+  
+  <!-- Left Card: 5 Core Traits -->
+  <rect x="60" y="160" width="720" height="600" rx="24" fill="#FFFFFF" filter="url(#cardShadow)" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="92" y="188" width="656" height="54" rx="14" fill="url(#blueGrad)"/>
+  <text x="420" y="222" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">5 ĐẶC TRƯNG CỐT LÕI CỦA HỆ THỐNG AI</text>
+
+  
+    <g transform="translate(92, 266)">
+      <rect width="656" height="78" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+      <circle cx="42" cy="39" r="24" fill="#2563EB"/>
+      <text x="42" y="47" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">1</text>
+      <text x="84" y="34" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="800" fill="#0F172A">Khả năng học</text>
+      <text x="84" y="60" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="500" fill="#475569">Tự rút ra quy luật, điều chỉnh hành vi từ dữ liệu mới</text>
+    </g>
+    <g transform="translate(92, 360)">
+      <rect width="656" height="78" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+      <circle cx="42" cy="39" r="24" fill="#4F46E5"/>
+      <text x="42" y="47" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">2</text>
+      <text x="84" y="34" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="800" fill="#0F172A">Khả năng suy luận</text>
+      <text x="84" y="60" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="500" fill="#475569">Vận dụng tri thức và logic để rút ra kết luận, quyết định</text>
+    </g>
+    <g transform="translate(92, 454)">
+      <rect width="656" height="78" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+      <circle cx="42" cy="39" r="24" fill="#0284C7"/>
+      <text x="42" y="47" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">3</text>
+      <text x="84" y="34" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="800" fill="#0F172A">Khả năng nhận thức</text>
+      <text x="84" y="60" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="500" fill="#475569">Cảm nhận môi trường qua camera, cảm biến, âm thanh</text>
+    </g>
+    <g transform="translate(92, 548)">
+      <rect width="656" height="78" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+      <circle cx="42" cy="39" r="24" fill="#7C3AED"/>
+      <text x="42" y="47" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">4</text>
+      <text x="84" y="34" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="800" fill="#0F172A">Hiểu ngôn ngữ tự nhiên</text>
+      <text x="84" y="60" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="500" fill="#475569">Đọc hiểu văn bản, dịch thuật, giao tiếp bằng giọng nói</text>
+    </g>
+    <g transform="translate(92, 642)">
+      <rect width="656" height="78" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+      <circle cx="42" cy="39" r="24" fill="#D97706"/>
+      <text x="42" y="47" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">5</text>
+      <text x="84" y="34" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="800" fill="#0F172A">Giải quyết vấn đề</text>
+      <text x="84" y="60" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="500" fill="#475569">Tìm lời giải tối ưu cho bài toán phức tạp (chơi cờ, tìm đường)</text>
+    </g>
+
+  <!-- Right Card: ANI vs AGI -->
+  <rect x="816" y="160" width="724" height="600" rx="24" fill="#FFFFFF" filter="url(#cardShadow)" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="848" y="188" width="660" height="54" rx="14" fill="url(#indigoGrad)"/>
+  <text x="1178" y="222" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">PHÂN LOẠI TRÍ TUỆ NHÂN TẠO</text>
+
+  <!-- ANI Box -->
+  <rect x="848" y="266" width="316" height="466" rx="20" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+  <rect x="876" y="288" width="260" height="46" rx="23" fill="url(#blueGrad)"/>
+  <text x="1006" y="318" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF">AI HẸP / AI YẾU (ANI)</text>
+  <text x="876" y="376" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1E3A8A">• Phạm vi nhiệm vụ:</text>
+  <text x="890" y="404" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#334155">Chuyên sâu 1 tác vụ cụ thể</text>
+  <text x="890" y="428" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#334155">(nhận mặt, dịch máy, chơi cờ)</text>
+  <text x="876" y="476" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1E3A8A">• Hiện trạng thực tế:</text>
+  <text x="890" y="504" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#059669">Đang ứng dụng rộng rãi</text>
+  <text x="890" y="528" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#334155">trong mọi hệ thống AI hiện nay</text>
+  <text x="876" y="576" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1E3A8A">• Ví dụ tiêu biểu:</text>
+  <rect x="876" y="592" width="260" height="114" rx="12" fill="#FFFFFF" stroke="#BFDBFE"/>
+  <text x="892" y="622" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1E293B">✓ Hệ chuyên gia MYCIN (Y tế)</text>
+  <text x="892" y="652" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1E293B">✓ Trợ lí ảo, Google Dịch</text>
+  <text x="892" y="682" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1E293B">✓ AlphaGo, ChatGPT</text>
+
+  <!-- AGI Box -->
+  <rect x="1192" y="266" width="316" height="466" rx="20" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="1216" y="288" width="268" height="46" rx="23" fill="url(#goldGrad)"/>
+  <text x="1350" y="318" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800" fill="#FFFFFF">AI TỔNG QUÁT (AGI)</text>
+  <text x="1218" y="376" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#92400E">• Phạm vi nhiệm vụ:</text>
+  <text x="1232" y="404" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#334155">Tự học &amp; giải quyết mọi</text>
+  <text x="1232" y="428" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#334155">vấn đề đa lĩnh vực như người</text>
+  <text x="1218" y="476" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#92400E">• Hiện trạng thực tế:</text>
+  <text x="1232" y="504" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#B45309">Mục tiêu nghiên cứu</text>
+  <text x="1232" y="528" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#334155">Chưa xuất hiện ngoài thực tế</text>
+  <text x="1218" y="576" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#92400E">• Lưu ý cảnh báo:</text>
+  <rect x="1218" y="592" width="264" height="114" rx="12" fill="#FFFFFF" stroke="#FDE68A"/>
+  <text x="1234" y="622" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1E293B">⚠ Quyền riêng tư dữ liệu</text>
+  <text x="1234" y="652" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1E293B">⚠ Deepfake &amp; Thiên lệch</text>
+  <text x="1234" y="682" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1E293B">⚠ AI không chịu pháp lí</text>
+
+  <!-- Bottom History Ribbon -->
+  <rect x="60" y="788" width="1480" height="74" rx="18" fill="#1E1B4B" filter="url(#cardShadow)"/>
+  <text x="800" y="833" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">
+    Mốc lịch sử cần nhớ:   <tspan fill="#FCD34D">1950</tspan> – Phép thử Turing (Alan Turing)     |     <tspan fill="#FCD34D">1956</tspan> – Hội thảo Dartmouth chính thức khai sinh thuật ngữ AI
+  </text>
+  
+</svg>

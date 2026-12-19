@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFF"/>
+      <stop offset="50%" stop-color="#F1F5FF"/>
+      <stop offset="100%" stop-color="#EEF2FF"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="indigoGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1E3A8A" flood-opacity="0.08"/>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#CBD5E1" stroke-width="0.6" stroke-opacity="0.35"/>
+    </pattern>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+
+  <!-- Decorative corner accents -->
+  <circle cx="80" cy="70" r="140" fill="#2563EB" opacity="0.05"/>
+  <circle cx="1520" cy="840" r="180" fill="#F59E0B" opacity="0.07"/>
+
+  <!-- Top Header Banner -->
+  <rect x="210" y="34" width="1180" height="96" rx="22" fill="#FFFFFF" filter="url(#cardShadow)" stroke="#DBEAFE" stroke-width="2"/>
+  <rect x="210" y="34" width="1180" height="8" rx="4" fill="url(#blueGrad)"/>
+  <text x="800" y="84" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="36" font-weight="800" fill="#0F172A" letter-spacing="0.5">TÌM KIẾM NHỊ PHÂN &amp; ĐỘ PHỨC TẠP THUẬT TOÁN BIG-O</text>
+  <text x="800" y="114" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#4F46E5">Định Hướng Khoa Học Máy Tính (CS) — Tin Học 11</text>
+
+  
+  <!-- Left Card: Binary Search -->
+  <g transform="translate(60, 158)">
+    <rect width="736" height="696" rx="24" fill="#FFFFFF" filter="url(#cardShadow)" stroke="#DBEAFE" stroke-width="2"/>
+    <rect x="28" y="26" width="490" height="48" rx="12" fill="url(#blueGrad)"/>
+    <text x="273" y="57" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="800" fill="#FFFFFF">TÌM KIẾM NHỊ PHÂN — O(log n)</text>
+    <rect x="534" y="26" width="174" height="48" rx="24" fill="url(#goldGrad)"/>
+    <text x="621" y="57" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF">Tìm x = 23</text>
+
+    <text x="32" y="106" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#475569">Điều kiện bắt buộc: Mảng 7 phần tử ĐÃ SẮP XẾP TĂNG DẦN</text>
+
+    <!-- Step 1 -->
+    <text x="32" y="152" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800" fill="#1E3A8A">Bước 1: Xét phần tử giữa (chỉ số mid = 3)</text>
+    
+        <text x="76" y="180" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">0</text>
+        <rect x="36" y="190" width="80" height="68" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="76" y="234" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#94A3B8">2</text>
+        <text x="171" y="180" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">1</text>
+        <rect x="131" y="190" width="80" height="68" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="171" y="234" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#94A3B8">5</text>
+        <text x="266" y="180" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">2</text>
+        <rect x="226" y="190" width="80" height="68" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="266" y="234" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#94A3B8">8</text>
+        <text x="361" y="180" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">3</text>
+        <rect x="321" y="190" width="80" height="68" rx="12" fill="#2563EB" stroke="#1D4ED8" stroke-width="2.5"/>
+        <text x="361" y="234" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#FFFFFF">12</text>
+        <text x="456" y="180" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">4</text>
+        <rect x="416" y="190" width="80" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="456" y="234" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#0F172A">16</text>
+        <text x="551" y="180" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">5</text>
+        <rect x="511" y="190" width="80" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="551" y="234" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#0F172A">23</text>
+        <text x="646" y="180" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">6</text>
+        <rect x="606" y="190" width="80" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="646" y="234" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#0F172A">38</text>
+    <path d="M 36 270 L 36 284 L 306 284 L 306 270" fill="none" stroke="#94A3B8" stroke-width="2"/>
+    <text x="171" y="308" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#64748B">12 &lt; 23 → Bỏ toàn bộ nửa trái</text>
+    <line x1="361" y1="302" x2="361" y2="264" stroke="#2563EB" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
+    <text x="361" y="324" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="800" fill="#2563EB">Phần tử giữa</text>
+
+    <!-- Step 2 -->
+    <text x="32" y="384" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800" fill="#1E3A8A">Bước 2: Xét phần tử giữa nửa phải còn lại (mid = 5)</text>
+    
+        <text x="76" y="412" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">0</text>
+        <rect x="36" y="422" width="80" height="68" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="76" y="466" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#CBD5E1">2</text>
+        <text x="171" y="412" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">1</text>
+        <rect x="131" y="422" width="80" height="68" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="171" y="466" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#CBD5E1">5</text>
+        <text x="266" y="412" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">2</text>
+        <rect x="226" y="422" width="80" height="68" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="266" y="466" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#CBD5E1">8</text>
+        <text x="361" y="412" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">3</text>
+        <rect x="321" y="422" width="80" height="68" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="361" y="466" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#CBD5E1">12</text>
+        <text x="456" y="412" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">4</text>
+        <rect x="416" y="422" width="80" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="456" y="466" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#0F172A">16</text>
+        <text x="551" y="412" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">5</text>
+        <rect x="511" y="422" width="80" height="68" rx="12" fill="#F59E0B" stroke="#D97706" stroke-width="2.5"/>
+        <text x="551" y="466" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#FFFFFF">23</text>
+        <text x="646" y="412" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="15" font-weight="700" fill="#64748B">6</text>
+        <rect x="606" y="422" width="80" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>
+        <text x="646" y="466" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="26" font-weight="800" fill="#0F172A">38</text>
+    <line x1="551" y1="538" x2="551" y2="496" stroke="#D97706" stroke-width="3.5" marker-end="url(#arrowGold)"/>
+    <text x="551" y="564" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#059669">✓ TÌM THẤY! (23 == 23)</text>
+
+    <rect x="32" y="596" width="672" height="72" rx="14" fill="#EFF6FF" stroke="#BFDBFE"/>
+    <text x="368" y="626" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="800" fill="#1E3A8A">
+      Mỗi bước giảm một nửa vùng tìm kiếm → Mảng 1 000 phần tử chỉ cần tối đa 10 bước!
+    </text>
+    <text x="368" y="652" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#475569">
+      So sánh: Tìm kiếm tuần tự trên mảng chưa sắp xếp tốn tối đa n bước → O(n)
+    </text>
+  </g>
+
+  <!-- Right Card: Big-O Growth Chart -->
+  <g transform="translate(824, 158)">
+    <rect width="716" height="696" rx="24" fill="#FFFFFF" filter="url(#cardShadow)" stroke="#DBEAFE" stroke-width="2"/>
+    <rect x="28" y="26" width="660" height="48" rx="12" fill="url(#indigoGrad)"/>
+    <text x="358" y="57" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="800" fill="#FFFFFF">ĐỒ THỊ TĂNG TRƯỞNG ĐỘ PHỨC TẠP BIG-O</text>
+
+    <!-- Chart Axes -->
+    <line x1="96" y1="530" x2="96" y2="124" stroke="#334155" stroke-width="3"/>
+    <polygon points="96,112 88,128 104,128" fill="#334155"/>
+    <line x1="96" y1="530" x2="640" y2="530" stroke="#334155" stroke-width="3"/>
+    <polygon points="652,530 636,522 636,538" fill="#334155"/>
+    <text x="48" y="330" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#334155" transform="rotate(-90 48 330)">Số phép toán</text>
+    <text x="368" y="566" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#334155">Kích thước dữ liệu đầu vào (n)</text>
+
+    <!-- Curves -->
+    <!-- O(n^2) Gold -->
+    <path d="M 96 530 Q 220 515 316 144" fill="none" stroke="#F59E0B" stroke-width="5"/>
+    <text x="328" y="156" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="22" font-weight="800" fill="#D97706">O(n²)</text>
+    <text x="328" y="180" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#92400E">Bậc hai (Sắp xếp Chọn/Chèn/Nổi bọt)</text>
+
+    <!-- O(n) Indigo -->
+    <line x1="96" y1="530" x2="540" y2="246" stroke="#4F46E5" stroke-width="5"/>
+    <text x="548" y="252" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="22" font-weight="800" fill="#4338CA">O(n)</text>
+    <text x="548" y="276" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#3730A3">Tuyến tính</text>
+    <text x="548" y="296" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#475569">(Tìm tuần tự)</text>
+
+    <!-- O(log n) Blue -->
+    <path d="M 96 530 Q 170 420 540 404" fill="none" stroke="#2563EB" stroke-width="5"/>
+    <text x="548" y="408" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="21" font-weight="800" fill="#2563EB">O(log n)</text>
+    <text x="548" y="432" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1E3A8A">Lôgarit</text>
+    <text x="548" y="452" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#475569">(Tìm nhị phân)</text>
+
+    <!-- O(1) Emerald -->
+    <line x1="96" y1="496" x2="540" y2="496" stroke="#10B981" stroke-width="5"/>
+    <text x="548" y="502" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="22" font-weight="800" fill="#059669">O(1)</text>
+    <text x="548" y="522" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#065F46">Hằng số (a[i])</text>
+
+    <!-- Footer Summary -->
+    <rect x="28" y="596" width="660" height="72" rx="14" fill="#FEF3C7" stroke="#FDE68A"/>
+    <text x="358" y="626" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="800" fill="#92400E">
+      Thứ tự nhanh → chậm:  O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²)
+    </text>
+    <text x="358" y="652" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#78350F">
+      2 vòng lặp nối tiếp = O(n)  •  2 vòng lặp lồng nhau = O(n²)
+    </text>
+  </g>
+  
+</svg>

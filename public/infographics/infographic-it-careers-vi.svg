@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFF"/>
+      <stop offset="50%" stop-color="#F1F5FF"/>
+      <stop offset="100%" stop-color="#EEF2FF"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="indigoGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1E3A8A" flood-opacity="0.08"/>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#CBD5E1" stroke-width="0.6" stroke-opacity="0.35"/>
+    </pattern>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bgGrad)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+
+  <!-- Decorative corner accents -->
+  <circle cx="80" cy="70" r="140" fill="#2563EB" opacity="0.05"/>
+  <circle cx="1520" cy="840" r="180" fill="#F59E0B" opacity="0.07"/>
+
+  <!-- Top Header Banner -->
+  <rect x="210" y="34" width="1180" height="96" rx="22" fill="#FFFFFF" filter="url(#cardShadow)" stroke="#DBEAFE" stroke-width="2"/>
+  <rect x="210" y="34" width="1180" height="8" rx="4" fill="url(#blueGrad)"/>
+  <text x="800" y="84" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="36" font-weight="800" fill="#0F172A" letter-spacing="0.5">HƯỚNG NGHIỆP NGÀNH CÔNG NGHỆ THÔNG TIN</text>
+  <text x="800" y="114" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#4F46E5">So Sánh Hai Trụ Cột: Nhóm Nghề Dịch Vụ &amp; Nhóm Nghề Quản Trị — Tin Học 12</text>
+
+  
+  <!-- Left Column: Nhóm nghề Dịch vụ -->
+  <g transform="translate(70, 166)">
+    <rect width="690" height="680" rx="26" fill="#FFFFFF" filter="url(#cardShadow)" stroke="#3B82F6" stroke-width="2.5"/>
+    <rect width="690" height="82" rx="24" fill="url(#blueGrad)"/>
+    <rect y="56" width="690" height="26" fill="url(#blueGrad)"/>
+    <text x="345" y="52" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#FFFFFF">NHÓM NGHỀ DỊCH VỤ CNTT</text>
+
+    <!-- Simple crisp vector emblem -->
+    <circle cx="345" cy="176" r="64" fill="#EFF6FF" stroke="#3B82F6" stroke-width="3"/>
+    <rect x="307" y="146" width="76" height="50" rx="8" fill="#2563EB"/>
+    <rect x="315" y="154" width="60" height="34" rx="4" fill="#DBEAFE"/>
+    <rect x="295" y="198" width="100" height="10" rx="5" fill="#1E3A8A"/>
+
+    <text x="345" y="274" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#1E3A8A">Sửa Chữa &amp; Bảo Trì Máy Tính</text>
+
+    
+      <g transform="translate(36, 302)">
+        <rect width="618" height="72" rx="14" fill="#EFF6FF" stroke="#BFDBFE"/>
+        <text x="20" y="28" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#1D4ED8">✓ Phần cứng</text>
+        <text x="20" y="54" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#334155">Lắp ráp, thay thế linh kiện (RAM, SSD, nguồn), vệ sinh &amp; chẩn đoán lỗi</text>
+      </g>
+      <g transform="translate(36, 388)">
+        <rect width="618" height="72" rx="14" fill="#EFF6FF" stroke="#BFDBFE"/>
+        <text x="20" y="28" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#1D4ED8">✓ Phần mềm</text>
+        <text x="20" y="54" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#334155">Cài đặt hệ điều hành, trình điều khiển (driver), diệt virus, sao lưu dữ liệu</text>
+      </g>
+      <g transform="translate(36, 474)">
+        <rect width="618" height="72" rx="14" fill="#EFF6FF" stroke="#BFDBFE"/>
+        <text x="20" y="28" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#1D4ED8">✓ Hỗ trợ người dùng</text>
+        <text x="20" y="54" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#334155">Tư vấn cấu hình, hướng dẫn sử dụng, khắc phục sự cố tại chỗ (Helpdesk)</text>
+      </g>
+      <g transform="translate(36, 560)">
+        <rect width="618" height="72" rx="14" fill="#EFF6FF" stroke="#BFDBFE"/>
+        <text x="20" y="28" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#1D4ED8">✓ Kĩ năng &amp; Đào tạo</text>
+        <text x="20" y="54" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#334155">Hiểu cấu trúc máy tính + kĩ năng giao tiếp • Học CĐ/ĐH Kĩ thuật máy tính, CNTT</text>
+      </g>
+  </g>
+
+  <!-- Right Column: Nhóm nghề Quản trị -->
+  <g transform="translate(840, 166)">
+    <rect width="690" height="680" rx="26" fill="#FFFFFF" filter="url(#cardShadow)" stroke="#4F46E5" stroke-width="2.5"/>
+    <rect width="690" height="82" rx="24" fill="url(#indigoGrad)"/>
+    <rect y="56" width="690" height="26" fill="url(#indigoGrad)"/>
+    <text x="345" y="52" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#FFFFFF">NHÓM NGHỀ QUẢN TRỊ CNTT</text>
+
+    <!-- Server + Shield emblem -->
+    <circle cx="345" cy="176" r="64" fill="#EEF2FF" stroke="#4F46E5" stroke-width="3"/>
+    <rect x="307" y="136" width="76" height="24" rx="5" fill="#4338CA"/>
+    <circle cx="322" cy="148" r="3.5" fill="#FCD34D"/>
+    <rect x="307" y="165" width="76" height="24" rx="5" fill="#4F46E5"/>
+    <circle cx="322" cy="177" r="3.5" fill="#34D399"/>
+    <rect x="307" y="194" width="76" height="22" rx="5" fill="#6366F1"/>
+    <circle cx="322" cy="205" r="3.5" fill="#FCD34D"/>
+
+    <text x="345" y="274" text-anchor="middle" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#3730A3">Mạng • Hệ Thống • An Toàn Thông Tin</text>
+
+    
+      <g transform="translate(36, 302)">
+        <rect width="618" height="72" rx="14" fill="#EEF2FF" stroke="#C7D2FE"/>
+        <text x="20" y="28" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#4338CA">★ Quản trị mạng</text>
+        <text x="20" y="54" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#334155">Thiết kế hạ tầng, cấu hình Router/Switch, phân quyền &amp; xử lí sự cố mạng</text>
+      </g>
+      <g transform="translate(36, 388)">
+        <rect width="618" height="72" rx="14" fill="#EEF2FF" stroke="#C7D2FE"/>
+        <text x="20" y="28" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#4338CA">★ Bảo mật hệ thống thông tin</text>
+        <text x="20" y="54" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#334155">Tường lửa, mã hóa, rà soát lỗ hổng &amp; ứng phó tấn công mạng</text>
+      </g>
+      <g transform="translate(36, 474)">
+        <rect width="618" height="72" rx="14" fill="#EEF2FF" stroke="#C7D2FE"/>
+        <text x="20" y="28" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#4338CA">★ Quản trị &amp; bảo trì hệ thống</text>
+        <text x="20" y="54" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#334155">Vận hành máy chủ, quản trị CSDL, sao lưu &amp; phục hồi hoạt động 24/7</text>
+      </g>
+      <g transform="translate(36, 560)">
+        <rect width="618" height="72" rx="14" fill="#EEF2FF" stroke="#C7D2FE"/>
+        <text x="20" y="28" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#4338CA">★ Kĩ năng &amp; Đào tạo</text>
+        <text x="20" y="54" font-family="'Segoe UI', 'Be Vietnam Pro', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" fill="#334155">Mạng, pháp luật an ninh mạng • Ngành Mạng máy tính, An toàn thông tin, HTTT</text>
+      </g>
+  </g>
+  
+</svg>
