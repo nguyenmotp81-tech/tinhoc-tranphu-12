@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
 
-export type CompanionKind = 'bit' | 'byte' | 'pixel' | 'code';
+export const COMPANION_KINDS = ['panda', 'capy', 'duck', 'bunny', 'code', 'byte', 'bit', 'pixel'] as const;
+export type CompanionKind = (typeof COMPANION_KINDS)[number];
 export type LeaderboardPeriod = 'weekly' | 'all_time' | 'improved';
 export type LeaderboardScope = 'school' | 'class';
 
@@ -10,7 +11,7 @@ const num = z.coerce.number();
 const homeSchema = z.object({
   display_name: z.string(),
   class_name: z.string().nullable(),
-  companion: z.enum(['bit', 'byte', 'pixel', 'code']).catch('bit'),
+  companion: z.enum(COMPANION_KINDS).catch('bit'),
   xp: num,
   level: num,
   level_title: z.string().nullable(),
@@ -62,7 +63,7 @@ const rowSchema = z.object({
   class_name: z.string().nullable(),
   level: num,
   level_title: z.string().nullable(),
-  companion: z.enum(['bit', 'byte', 'pixel', 'code']).catch('bit'),
+  companion: z.enum(COMPANION_KINDS).catch('bit'),
   value: num,
   is_me: z.boolean(),
 });
@@ -86,7 +87,7 @@ const leaderboardSchema = z.object({
     .object({
       display_name: z.string(),
       class_name: z.string().nullable(),
-      companion: z.enum(['bit', 'byte', 'pixel', 'code']).catch('bit'),
+      companion: z.enum(COMPANION_KINDS).catch('bit'),
       level: num,
       value: num,
       is_me: z.boolean(),

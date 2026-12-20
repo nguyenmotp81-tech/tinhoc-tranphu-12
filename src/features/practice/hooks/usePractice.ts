@@ -1,3 +1,5 @@
+import { cheer } from '@/features/gamification/cheer';
+import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { QuestionAnswer } from '@/types/domain';
@@ -24,12 +26,33 @@ export function useTopicPracticeQuestions(params: PracticeFilterParams, enabled 
 
 export function usePracticeGroups(topicId: string | null) {
   const { user } = useAuth();
-  return useQuery({
+  const query = useQuery({
     queryKey: ['practice-groups', user?.id, topicId],
     enabled: Boolean(user?.id) && Boolean(topicId),
     staleTime: 1000 * 30,
     queryFn: () => fetchPracticeGroups(topicId!),
   });
+
+  // Nhân vật đồng hành chúc mừng khi một nhóm vừa chuyển từ "đang làm" sang "đã làm hết"
+  // (so sánh tiến độ do máy chủ trả về giữa hai lần tải, không tự đếm ở trình duyệt).
+  const previous = useRef<{ topicId: string | null; answered: Map<number, number> } | null>(null);
+  useEffect(() => {
+    const groups = query.data;
+    if (!groups) return;
+    const before = previous.current;
+    if (before && before.topicId === topicId) {
+      for (const g of groups) {
+        const was = before.answered.get(g.group_no);
+        if (was !== undefined && was < g.question_count && g.answered_count >= g.question_count) {
+          cheer({ kind: 'practice_group', groupNo: g.group_no, correct: g.correct_count, total: g.question_count });
+          break;
+        }
+      }
+    }
+    previous.current = { topicId, answered: new Map(groups.map((g) => [g.group_no, g.answered_count])) };
+  }, [query.data, topicId]);
+
+  return query;
 }
 
 export function usePracticeGroupQuestions(topicId: string | null, groupNo: number | null) {

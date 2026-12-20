@@ -5,7 +5,7 @@ import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/useToast';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { useSetCompanion } from '../hooks/useGamification';
-import type { CompanionKind } from '../services/gamificationService';
+import { COMPANION_KINDS, type CompanionKind } from '../services/gamificationService';
 import { COMPANION_STAGES, COMPANIONS } from '../companions';
 import { CompanionAvatar } from './CompanionAvatar';
 
@@ -16,7 +16,7 @@ interface CompanionPickerModalProps {
   onClose: () => void;
 }
 
-const KINDS: CompanionKind[] = ['bit', 'byte', 'pixel', 'code'];
+const KINDS: readonly CompanionKind[] = COMPANION_KINDS;
 
 export function CompanionPickerModal({
   open,
@@ -57,7 +57,7 @@ export function CompanionPickerModal({
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-5">
-        {/* Chọn 1 trong 4 nhân vật */}
+        {/* Chọn 1 trong 8 nhân vật */}
         <div className="grid gap-3 sm:grid-cols-2">
           {KINDS.map((kind) => {
             const info = COMPANIONS[kind];

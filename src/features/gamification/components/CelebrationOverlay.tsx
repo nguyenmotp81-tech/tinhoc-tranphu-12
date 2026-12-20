@@ -1,12 +1,29 @@
-import { PartyPopper, Sparkles, Trophy, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { Sparkles, Trophy, X } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { COMPANIONS } from '../companions';
+import { COMPANION_KINDS, type CompanionKind } from '../services/gamificationService';
+import { CompanionAvatar } from './CompanionAvatar';
 
 export interface CelebrationPayload {
   title: string;
   subtitle?: string;
   xpEarned?: number;
   highlight?: string;
+  /** Câu nhân vật đồng hành nói (không có thì chọn ngẫu nhiên một câu khen chung) */
+  companionLine?: string;
+}
+
+const GENERIC_CHEERS = [
+  'Em làm được rồi! Mình tự hào về em lắm!',
+  'Thêm một bước tiến nữa! Nghỉ một chút rồi mình đi tiếp nhé.',
+  'Giỏi quá đi! Mình nhảy lên vì vui luôn nè.',
+  'Từng chút một, em đang tiến bộ thật đó!',
+];
+
+function asCompanion(value: string | null | undefined): CompanionKind {
+  return (COMPANION_KINDS as readonly string[]).includes(value ?? '') ? (value as CompanionKind) : 'bit';
 }
 
 interface CelebrationOverlayProps {
@@ -26,6 +43,13 @@ const CONFETTI_PIECES = Array.from({ length: 34 }, (_, idx) => ({
 }));
 
 export function CelebrationOverlay({ data, onClose }: CelebrationOverlayProps) {
+  const { profile } = useAuth();
+  const kind = asCompanion(profile?.companion);
+  const buddy = COMPANIONS[kind];
+  const line = useMemo(
+    () => data?.companionLine ?? GENERIC_CHEERS[Math.floor(Math.random() * GENERIC_CHEERS.length)],
+    [data],
+  );
   useEffect(() => {
     if (!data) return;
     const onKey = (e: KeyboardEvent) => {
@@ -80,8 +104,16 @@ export function CelebrationOverlay({ data, onClose }: CelebrationOverlayProps) {
           <X className="h-4 w-4" />
         </button>
 
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-200">
-          <PartyPopper className="h-8 w-8" />
+        {/* Nhân vật đồng hành hiện ra chúc mừng */}
+        <div className="flex flex-col items-center">
+          <div className="relative max-w-xs rounded-2xl bg-amber-50 px-3.5 py-2 text-sm font-semibold text-amber-900 ring-1 ring-amber-200">
+            <span className="font-extrabold">{buddy.name}:</span> {buddy.sound} {line}
+            <span
+              className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-amber-50 ring-1 ring-amber-200 [clip-path:polygon(100%_0,100%_100%,0_100%)]"
+              aria-hidden="true"
+            />
+          </div>
+          <CompanionAvatar kind={kind} level={profile?.level ?? 1} size={116} animated className="mt-1" />
         </div>
 
         <p className="mt-4 inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 ring-1 ring-amber-200">

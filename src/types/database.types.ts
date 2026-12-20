@@ -27,6 +27,7 @@ export type Database = {
           last_active_date: string | null;
           is_active: boolean;
           companion: Database['public']['Enums']['companion_kind'];
+          companion_chosen_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -47,6 +48,7 @@ export type Database = {
           last_active_date?: string | null;
           is_active?: boolean;
           companion?: Database['public']['Enums']['companion_kind'];
+          companion_chosen_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -932,7 +934,7 @@ export type Database = {
         | 'review_wrong'
         | 'complete_practice_set';
       /** profiles.companion là text có CHECK (không phải ENUM trong CSDL) */
-      companion_kind: 'bit' | 'byte' | 'pixel' | 'code';
+      companion_kind: 'bit' | 'byte' | 'pixel' | 'code' | 'panda' | 'capy' | 'duck' | 'bunny';
       assignment_type: 'lesson' | 'practice_topic' | 'exam';
       submission_status: 'pending' | 'in_progress' | 'completed' | 'late';
     };

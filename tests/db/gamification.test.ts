@@ -447,3 +447,33 @@ describe('Nhân vật đồng hành và trang chủ', () => {
     expect(Number(home.today_xp)).toBe(Number(home.xp));
   });
 });
+
+describe('Chọn nhân vật khi bắt đầu học', () => {
+  test('tài khoản mới chưa chọn; chọn xong ghi thời điểm, đổi lại không mất mốc', async () => {
+    const read = async () => {
+      await t.asSuper();
+      return t.one<{ companion: string; chosen: string | null }>(
+        `SELECT companion, companion_chosen_at::text AS chosen FROM public.profiles WHERE id = $1`,
+        [student],
+      );
+    };
+    expect((await read()).chosen).toBeNull();
+    await t.as(student);
+    for (const kind of ['panda', 'capy', 'duck', 'bunny']) {
+      expect(await t.rpc('set_my_companion', [kind])).toBe(kind);
+    }
+    const first = await read();
+    expect(first.companion).toBe('bunny');
+    expect(first.chosen).not.toBeNull();
+    await t.as(student);
+    await t.rpc('set_my_companion', ['bit']);
+    expect(await read()).toEqual({ companion: 'bit', chosen: first.chosen });
+  });
+
+  test('học sinh không tự ghi cột đã chọn bằng truy vấn trực tiếp', async () => {
+    await t.as(student);
+    expect(
+      await t.expectError(`UPDATE public.profiles SET companion_chosen_at = now() WHERE id = auth.uid()`),
+    ).toMatch(/permission denied/);
+  });
+});

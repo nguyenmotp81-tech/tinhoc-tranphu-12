@@ -14,6 +14,8 @@ import {
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { SupabaseConfigBanner } from '@/components/common/SupabaseConfigBanner';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { CompanionCheer } from '@/features/gamification/components/CompanionCheer';
+import { CompanionOnboarding } from '@/features/gamification/components/CompanionOnboarding';
 import { STUDY_TRACK_SHORT } from '@/lib/constants';
 import { cn, getInitials } from '@/lib/utils';
 
@@ -144,6 +146,8 @@ export function StudentLayout() {
         {/* Main Content */}
         <main className="min-w-0 flex-1">
           <Outlet />
+          <CompanionOnboarding />
+          <CompanionCheer />
         </main>
       </div>
 

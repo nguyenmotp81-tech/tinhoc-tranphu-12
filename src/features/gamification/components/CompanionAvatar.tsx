@@ -1,130 +1,272 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { COMPANION_STAGES, COMPANIONS } from '../companions';
 import type { CompanionKind } from '../services/gamificationService';
 
-interface Palette {
+/*
+ * Nhân vật đồng hành phong cách chibi: đầu to, mắt to long lanh, má hồng.
+ * Cấp 2 khăn quàng · Cấp 3 băng đô · Cấp 4 áo choàng · Cấp 5 vương miện · Cấp 6 hào quang.
+ */
+
+interface Look {
+  head: string;
   body: string;
   belly: string;
+  line: string;
   accent: string;
-  dark: string;
 }
 
-const PALETTES: Record<CompanionKind, Palette> = {
-  bit: { body: '#60a5fa', belly: '#dbeafe', accent: '#2563eb', dark: '#1e3a8a' },
-  byte: { body: '#d97706', belly: '#fef3c7', accent: '#92400e', dark: '#451a03' },
-  pixel: { body: '#34d399', belly: '#d1fae5', accent: '#059669', dark: '#064e3b' },
-  code: { body: '#a78bfa', belly: '#ede9fe', accent: '#7c3aed', dark: '#3b0764' },
+const LOOKS: Record<CompanionKind, Look> = {
+  panda: { head: '#ffffff', body: '#ffffff', belly: '#f1f5f9', line: '#1f2937', accent: '#1f2937' },
+  capy: { head: '#c08b5c', body: '#b07a4c', belly: '#e7c49f', line: '#5b3a1e', accent: '#fb923c' },
+  duck: { head: '#fde047', body: '#facc15', belly: '#fef9c3', line: '#a16207', accent: '#fb923c' },
+  bunny: { head: '#fff7fb', body: '#fdf2f8', belly: '#ffffff', line: '#9d4b73', accent: '#f9a8d4' },
+  code: { head: '#c4b5fd', body: '#a78bfa', belly: '#ede9fe', line: '#4c1d95', accent: '#f9a8d4' },
+  byte: { head: '#d6a36a', body: '#b7793d', belly: '#f6e2c4', line: '#5b3714', accent: '#f59e0b' },
+  bit: { head: '#bfdbfe', body: '#93c5fd', belly: '#e0f2fe', line: '#1e3a8a', accent: '#22d3ee' },
+  pixel: { head: '#86efac', body: '#4ade80', belly: '#dcfce7', line: '#166534', accent: '#facc15' },
 };
 
-function Ears({ kind, p }: { kind: CompanionKind; p: Palette }) {
-  switch (kind) {
-    case 'bit':
-      return (
-        <g>
-          <line x1="60" y1="30" x2="60" y2="18" stroke={p.dark} strokeWidth="3" strokeLinecap="round" />
-          <circle cx="60" cy="15" r="5" fill="#facc15" stroke={p.dark} strokeWidth="2" />
-          <rect x="24" y="52" width="8" height="18" rx="3" fill={p.accent} />
-          <rect x="88" y="52" width="8" height="18" rx="3" fill={p.accent} />
-        </g>
-      );
-    case 'byte':
-      return (
-        <g fill={p.accent}>
-          <path d="M34 40 L30 20 L48 33 Z" />
-          <path d="M86 40 L90 20 L72 33 Z" />
-        </g>
-      );
-    case 'pixel':
-      return (
-        <g fill="#fbbf24" stroke={p.dark} strokeWidth="1.5">
-          <path d="M40 34 L36 18 L48 30 Z" />
-          <path d="M80 34 L84 18 L72 30 Z" />
-          <path d="M60 28 L56 18 L64 18 Z" fill={p.accent} />
-        </g>
-      );
-    case 'code':
-      return (
-        <g fill={p.body} stroke={p.dark} strokeWidth="2" strokeLinejoin="round">
-          <path d="M34 42 L32 18 L52 32 Z" />
-          <path d="M86 42 L88 18 L68 32 Z" />
-          <path d="M37 36 L36 25 L45 31 Z" fill="#fbcfe8" stroke="none" />
-          <path d="M83 36 L84 25 L75 31 Z" fill="#fbcfe8" stroke="none" />
-        </g>
-      );
-  }
-}
+const HEAD = { cx: 60, cy: 56, rx: 34, ry: 30 };
 
-function Face({ kind, p }: { kind: CompanionKind; p: Palette }) {
-  const eyeY = kind === 'byte' ? 54 : 56;
+function Eyes({ kind, l }: { kind: CompanionKind; l: Look }) {
+  if (kind === 'capy') {
+    // Mắt lim dim, rất "chill"
+    return (
+      <g stroke={l.line} strokeWidth="3" strokeLinecap="round" fill="none">
+        <path d="M40 56 Q46 52 52 56" />
+        <path d="M68 56 Q74 52 80 56" />
+      </g>
+    );
+  }
+  if (kind === 'bit') {
+    return (
+      <g>
+        <rect x="34" y="42" width="52" height="30" rx="12" fill="#0f172a" />
+        <path d="M42 58 q5 -8 10 0" stroke="#67e8f9" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+        <path d="M68 58 q5 -8 10 0" stroke="#67e8f9" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      </g>
+    );
+  }
   return (
     <g>
+      {kind === 'panda' && (
+        <g fill="#1f2937">
+          <ellipse cx="45" cy="56" rx="10" ry="12" transform="rotate(-20 45 56)" />
+          <ellipse cx="75" cy="56" rx="10" ry="12" transform="rotate(20 75 56)" />
+        </g>
+      )}
       {kind === 'byte' && (
-        <g fill="#fff" stroke={p.accent} strokeWidth="3">
-          <circle cx="47" cy={eyeY} r="11" />
-          <circle cx="73" cy={eyeY} r="11" />
+        <g fill="#fff" stroke={l.line} strokeWidth="2">
+          <circle cx="45" cy="55" r="13" />
+          <circle cx="75" cy="55" r="13" />
         </g>
       )}
-      {kind === 'bit' ? (
-        <g>
-          <rect x="38" y="46" width="44" height="22" rx="8" fill={p.dark} />
-          <rect x="45" y="52" width="9" height="9" rx="2" fill="#67e8f9" />
-          <rect x="66" y="52" width="9" height="9" rx="2" fill="#67e8f9" />
-        </g>
-      ) : (
-        <g fill={p.dark}>
-          <circle cx="47" cy={eyeY} r="5" />
-          <circle cx="73" cy={eyeY} r="5" />
-          <circle cx="49" cy={eyeY - 2} r="1.6" fill="#fff" />
-          <circle cx="75" cy={eyeY - 2} r="1.6" fill="#fff" />
+      <g fill={kind === 'panda' ? '#ffffff' : '#1e1b2e'}>
+        <ellipse cx="45" cy="56" rx="6.5" ry="7.5" />
+        <ellipse cx="75" cy="56" rx="6.5" ry="7.5" />
+      </g>
+      {kind === 'panda' && (
+        <g fill="#1e1b2e">
+          <circle cx="45.5" cy="57" r="4.2" />
+          <circle cx="75.5" cy="57" r="4.2" />
         </g>
       )}
-      {kind === 'byte' ? (
-        <path d="M56 64 L64 64 L60 71 Z" fill="#f59e0b" stroke={p.dark} strokeWidth="1.5" />
-      ) : kind === 'code' ? (
-        <g stroke={p.dark} strokeWidth="2" fill="none" strokeLinecap="round">
-          <path d="M55 68 Q60 72 65 68" />
-          <line x1="30" y1="64" x2="42" y2="66" />
-          <line x1="30" y1="70" x2="42" y2="69" />
-          <line x1="90" y1="64" x2="78" y2="66" />
-          <line x1="90" y1="70" x2="78" y2="69" />
-        </g>
-      ) : kind === 'pixel' ? (
-        <path d="M52 68 Q60 75 68 68" stroke={p.dark} strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      ) : (
-        <rect x="52" y="72" width="16" height="3" rx="1.5" fill={p.dark} />
-      )}
-      <circle cx="40" cy="68" r="4" fill="#fb7185" opacity="0.45" />
-      <circle cx="80" cy="68" r="4" fill="#fb7185" opacity="0.45" />
+      <g fill="#fff">
+        <circle cx="47.5" cy="53" r="2.6" />
+        <circle cx="77.5" cy="53" r="2.6" />
+        <circle cx="43" cy="59" r="1.2" />
+        <circle cx="73" cy="59" r="1.2" />
+      </g>
     </g>
   );
 }
 
-function Accessories({ stage, p }: { stage: number; p: Palette }) {
+function Mouth({ kind, l }: { kind: CompanionKind; l: Look }) {
+  switch (kind) {
+    case 'duck':
+      return (
+        <g>
+          <ellipse cx="60" cy="70" rx="12" ry="6.5" fill="#fb923c" stroke="#c2410c" strokeWidth="1.5" />
+          <path d="M50 70 Q60 74 70 70" stroke="#c2410c" strokeWidth="1.5" fill="none" />
+        </g>
+      );
+    case 'byte':
+      return <path d="M55 66 L65 66 L60 74 Z" fill="#f59e0b" stroke={l.line} strokeWidth="1.5" strokeLinejoin="round" />;
+    case 'capy':
+      return (
+        <g>
+          <ellipse cx="60" cy="69" rx="16" ry="11" fill="#9a6a40" />
+          <ellipse cx="54" cy="66" rx="2" ry="1.4" fill={l.line} />
+          <ellipse cx="66" cy="66" rx="2" ry="1.4" fill={l.line} />
+          <path d="M55 72 Q60 75 65 72" stroke={l.line} strokeWidth="2" fill="none" strokeLinecap="round" />
+        </g>
+      );
+    case 'bunny':
+      return (
+        <g>
+          <path d="M57 66 L60 69 L63 66 Z" fill="#f472b6" />
+          <path d="M54 70 Q57 73 60 70 Q63 73 66 70" stroke={l.line} strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          <rect x="57.5" y="70.5" width="5" height="4.5" rx="1" fill="#fff" stroke={l.line} strokeWidth="1" />
+        </g>
+      );
+    case 'code':
+      return (
+        <g stroke={l.line} strokeWidth="1.8" fill="none" strokeLinecap="round">
+          <path d="M57 66 L60 68.5 L63 66" fill="#f9a8d4" />
+          <path d="M54 70 Q57 73 60 70 Q63 73 66 70" />
+          <line x1="28" y1="64" x2="40" y2="66" />
+          <line x1="28" y1="70" x2="40" y2="69" />
+          <line x1="92" y1="64" x2="80" y2="66" />
+          <line x1="92" y1="70" x2="80" y2="69" />
+        </g>
+      );
+    case 'bit':
+      return <path d="M52 66 Q60 72 68 66" stroke="#67e8f9" strokeWidth="3" fill="none" strokeLinecap="round" />;
+    default:
+      return (
+        <path d="M54 69 Q57 73 60 69 Q63 73 66 69" stroke={l.line} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      );
+  }
+}
+
+/** Tai, sừng, ăng-ten… vẽ sau đầu */
+function BackTop({ kind, l }: { kind: CompanionKind; l: Look }): ReactNode {
+  switch (kind) {
+    case 'panda':
+      return (
+        <g fill="#1f2937">
+          <circle cx="32" cy="32" r="11" />
+          <circle cx="88" cy="32" r="11" />
+        </g>
+      );
+    case 'capy':
+      return (
+        <g fill="#9a6a40">
+          <ellipse cx="34" cy="34" rx="7" ry="6" />
+          <ellipse cx="86" cy="34" rx="7" ry="6" />
+        </g>
+      );
+    case 'bunny':
+      return (
+        <g stroke={l.line} strokeWidth="2">
+          <ellipse cx="45" cy="18" rx="9" ry="22" fill={l.head} transform="rotate(-10 45 18)" />
+          <ellipse cx="75" cy="18" rx="9" ry="22" fill={l.head} transform="rotate(10 75 18)" />
+          <ellipse cx="45" cy="19" rx="4.5" ry="15" fill="#fbcfe8" stroke="none" transform="rotate(-10 45 19)" />
+          <ellipse cx="75" cy="19" rx="4.5" ry="15" fill="#fbcfe8" stroke="none" transform="rotate(10 75 19)" />
+        </g>
+      );
+    case 'code':
+      return (
+        <g fill={l.head} stroke={l.line} strokeWidth="2" strokeLinejoin="round">
+          <path d="M30 42 L30 16 L52 30 Z" />
+          <path d="M90 42 L90 16 L68 30 Z" />
+          <path d="M34 36 L34 23 L45 30 Z" fill="#fbcfe8" stroke="none" />
+          <path d="M86 36 L86 23 L75 30 Z" fill="#fbcfe8" stroke="none" />
+        </g>
+      );
+    case 'byte':
+      return (
+        <g fill="#8a5527">
+          <path d="M32 40 L28 18 L48 30 Z" />
+          <path d="M88 40 L92 18 L72 30 Z" />
+        </g>
+      );
+    case 'bit':
+      return (
+        <g>
+          <line x1="60" y1="28" x2="60" y2="14" stroke={l.line} strokeWidth="3" strokeLinecap="round" />
+          <path d="M60 15 c-3 -5 -9 -2 -6 3 l6 5 6 -5 c3 -5 -3 -8 -6 -3z" fill="#f472b6" />
+          <rect x="20" y="48" width="8" height="16" rx="3" fill="#60a5fa" />
+          <rect x="92" y="48" width="8" height="16" rx="3" fill="#60a5fa" />
+        </g>
+      );
+    case 'pixel':
+      return (
+        <g fill="#fde68a" stroke="#a16207" strokeWidth="1.5" strokeLinejoin="round">
+          <path d="M40 34 L34 14 L50 28 Z" />
+          <path d="M80 34 L86 14 L70 28 Z" />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
+/** Chi tiết vẽ trước đầu (tóc vịt, quả cam của Capy…) */
+function FrontTop({ kind }: { kind: CompanionKind }): ReactNode {
+  if (kind === 'duck') {
+    return (
+      <g stroke="#a16207" strokeWidth="2.5" fill="none" strokeLinecap="round">
+        <path d="M58 28 q-4 -8 2 -12" />
+        <path d="M62 28 q2 -9 8 -10" />
+      </g>
+    );
+  }
+  if (kind === 'capy') {
+    return (
+      <g>
+        <circle cx="60" cy="24" r="8" fill="#fb923c" stroke="#c2410c" strokeWidth="1.5" />
+        <path d="M60 16 q4 -5 9 -3 q-3 4 -9 3z" fill="#22c55e" />
+      </g>
+    );
+  }
+  if (kind === 'byte') {
+    return (
+      <g stroke="#1f2937" strokeWidth="1.5" fill="none">
+        <line x1="58" y1="55" x2="62" y2="55" />
+      </g>
+    );
+  }
+  return null;
+}
+
+function Arms({ kind, l }: { kind: CompanionKind; l: Look }) {
+  const fill = kind === 'panda' ? '#1f2937' : kind === 'capy' ? '#9a6a40' : l.body;
+  if (kind === 'duck' || kind === 'byte') {
+    // Đôi cánh nhỏ
+    return (
+      <g fill={kind === 'duck' ? '#fbbf24' : '#8a5527'} stroke={l.line} strokeWidth="1.5">
+        <path d="M34 92 Q22 96 26 106 Q34 104 38 98 Z" />
+        <path d="M86 92 Q98 96 94 106 Q86 104 82 98 Z" />
+      </g>
+    );
+  }
+  return (
+    <g fill={fill} stroke={l.line} strokeWidth="1.5">
+      <ellipse cx="36" cy="96" rx="7" ry="9" transform="rotate(25 36 96)" />
+      <ellipse cx="84" cy="96" rx="7" ry="9" transform="rotate(-25 84 96)" />
+    </g>
+  );
+}
+
+function Accessories({ stage }: { stage: number }) {
   return (
     <g>
-      {/* Cấp 2: khăn quàng */}
       {stage >= 2 && (
-        <path d="M38 80 Q60 90 82 80 L80 87 Q60 96 40 87 Z" fill="#ef4444" stroke="#991b1b" strokeWidth="1.5" />
-      )}
-      {/* Cấp 3: băng đô chiến binh */}
-      {stage >= 3 && stage < 5 && (
         <g>
-          <rect x="34" y="36" width="52" height="7" rx="3" fill={p.accent} />
-          <path d="M86 39 L97 34 L95 44 Z" fill={p.accent} />
+          <path d="M36 82 Q60 92 84 82 L83 89 Q60 99 37 89 Z" fill="#ef4444" stroke="#991b1b" strokeWidth="1.5" />
+          <path d="M74 88 L80 102 L72 100 Z" fill="#ef4444" stroke="#991b1b" strokeWidth="1.2" />
         </g>
       )}
-      {/* Cấp 5: vương miện */}
-      {stage >= 5 && (
-        <path
-          d="M40 34 L44 18 L52 28 L60 14 L68 28 L76 18 L80 34 Z"
-          fill="#facc15"
-          stroke="#a16207"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
+      {stage >= 3 && stage < 5 && (
+        <g>
+          <path d="M28 44 Q60 30 92 44 L92 50 Q60 36 28 50 Z" fill="#2563eb" />
+          <circle cx="60" cy="37" r="3.5" fill="#facc15" />
+        </g>
       )}
-      {stage >= 5 && <circle cx="60" cy="22" r="2.5" fill="#ef4444" />}
+      {stage >= 5 && (
+        <g>
+          <path
+            d="M42 30 L45 14 L53 24 L60 10 L67 24 L75 14 L78 30 Z"
+            fill="#facc15"
+            stroke="#a16207"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <circle cx="60" cy="19" r="2.5" fill="#ef4444" />
+        </g>
+      )}
     </g>
   );
 }
@@ -139,10 +281,12 @@ interface CompanionAvatarProps {
 }
 
 export function CompanionAvatar({ kind, level, size = 96, className, animated = false }: CompanionAvatarProps) {
-  const auraId = `aura-${useId().replace(/:/g, '')}`;
-  const p = PALETTES[kind];
+  const uid = useId().replace(/:/g, '');
+  const auraId = `aura-${uid}`;
+  const l = LOOKS[kind] ?? LOOKS.bit;
   const stage = Math.min(6, Math.max(1, Math.round(level)));
-  const scale = 0.82 + stage * 0.03;
+  const scale = 0.84 + stage * 0.025;
+  const info = COMPANIONS[kind] ?? COMPANIONS.bit;
 
   return (
     <svg
@@ -151,44 +295,77 @@ export function CompanionAvatar({ kind, level, size = 96, className, animated = 
       height={size}
       className={cn(animated && 'companion-bob', className)}
       role="img"
-      aria-label={`${COMPANIONS[kind].species} ${COMPANIONS[kind].name} — ${COMPANION_STAGES[stage - 1]}`}
+      aria-label={`${info.species} ${info.name} — ${COMPANION_STAGES[stage - 1]}`}
     >
-      {/* Cấp 6: hào quang vàng + sao */}
-      {stage >= 6 && (
-        <g>
-          <circle cx="60" cy="62" r="56" fill={`url(#${auraId})`} />
-          <path d="M14 24 l3 6 6 1 -5 4 1 6 -5-3 -5 3 1-6 -5-4 6-1z" fill="#facc15" />
-          <path d="M100 18 l2 4 4 1 -3 3 1 4 -4-2 -4 2 1-4 -3-3 4-1z" fill="#facc15" />
-        </g>
-      )}
       <defs>
         <radialGradient id={auraId}>
           <stop offset="55%" stopColor="#fde68a" stopOpacity="0.9" />
           <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <ellipse cx="60" cy="112" rx="30" ry="5" fill="#0f172a" opacity="0.12" />
-      <g transform={`translate(60 70) scale(${scale}) translate(-60 -70)`}>
-        {/* Cấp 4: áo choàng (vẽ sau lưng) */}
+      {stage >= 6 && (
+        <g>
+          <circle cx="60" cy="62" r="57" fill={`url(#${auraId})`} />
+          <path d="M14 24 l3 6 6 1 -5 4 1 6 -5-3 -5 3 1-6 -5-4 6-1z" fill="#facc15" />
+          <path d="M102 16 l2 4 4 1 -3 3 1 4 -4-2 -4 2 1-4 -3-3 4-1z" fill="#facc15" />
+          <path d="M104 80 l2 4 4 1 -3 3 1 4 -4-2 -4 2 1-4 -3-3 4-1z" fill="#facc15" />
+        </g>
+      )}
+      <ellipse cx="60" cy="114" rx="28" ry="4.5" fill="#0f172a" opacity="0.12" />
+      <g transform={`translate(60 72) scale(${scale}) translate(-60 -72)`}>
         {stage >= 4 && (
-          <path d="M26 70 Q14 110 32 114 L88 114 Q106 110 94 70 Q60 92 26 70 Z" fill="#6366f1" stroke="#3730a3" strokeWidth="1.5" />
+          <path
+            d="M30 78 Q18 112 34 114 L86 114 Q102 112 90 78 Q60 96 30 78 Z"
+            fill="#6366f1"
+            stroke="#3730a3"
+            strokeWidth="1.5"
+          />
         )}
-        <Ears kind={kind} p={p} />
-        {/* Thân */}
-        {kind === 'bit' ? (
-          <rect x="30" y="30" width="60" height="78" rx="20" fill={p.body} stroke={p.dark} strokeWidth="2.5" />
-        ) : (
-          <ellipse cx="60" cy="70" rx="32" ry="38" fill={p.body} stroke={p.dark} strokeWidth="2.5" />
-        )}
-        <ellipse cx="60" cy="88" rx="18" ry="16" fill={p.belly} />
         {kind === 'pixel' && (
-          <g fill={p.accent}>
-            <path d="M88 84 Q104 80 102 66 Q96 76 88 76 Z" />
+          <g fill="#4ade80" stroke="#166534" strokeWidth="1.5" strokeLinejoin="round">
+            <path d="M84 100 Q104 102 106 88 Q98 94 88 92 Z" />
+            <path d="M30 84 L16 74 L22 90 Z" fill="#a7f3d0" />
+            <path d="M90 84 L104 74 L98 90 Z" fill="#a7f3d0" />
           </g>
         )}
-        {kind === 'bit' && <circle cx="60" cy="88" r="5" fill={p.accent} />}
-        <Face kind={kind} p={p} />
-        <Accessories stage={stage} p={p} />
+        {/* Thân nhỏ */}
+        {kind === 'bit' ? (
+          <rect x="38" y="80" width="44" height="32" rx="12" fill={l.body} stroke={l.line} strokeWidth="2" />
+        ) : (
+          <ellipse cx="60" cy="96" rx="26" ry="18" fill={l.body} stroke={l.line} strokeWidth="2" />
+        )}
+        <ellipse cx="60" cy="99" rx="15" ry="11" fill={l.belly} />
+        {kind === 'bit' && <circle cx="60" cy="97" r="4" fill="#f472b6" />}
+        <Arms kind={kind} l={l} />
+        <g fill={kind === 'panda' ? '#1f2937' : kind === 'capy' ? '#9a6a40' : l.body} stroke={l.line} strokeWidth="1.5">
+          <ellipse cx="48" cy="112" rx="8" ry="4.5" />
+          <ellipse cx="72" cy="112" rx="8" ry="4.5" />
+        </g>
+        <BackTop kind={kind} l={l} />
+        {/* Đầu to */}
+        {kind === 'bit' ? (
+          <rect x="24" y="28" width="72" height="58" rx="24" fill={l.head} stroke={l.line} strokeWidth="2.5" />
+        ) : (
+          <ellipse
+            cx={HEAD.cx}
+            cy={HEAD.cy}
+            rx={kind === 'capy' ? 37 : HEAD.rx}
+            ry={kind === 'capy' ? 28 : HEAD.ry}
+            fill={l.head}
+            stroke={l.line}
+            strokeWidth="2.5"
+          />
+        )}
+        <Eyes kind={kind} l={l} />
+        <Mouth kind={kind} l={l} />
+        {kind !== 'bit' && (
+          <g fill="#fb7185" opacity="0.5">
+            <ellipse cx="36" cy="67" rx="5.5" ry="3.5" />
+            <ellipse cx="84" cy="67" rx="5.5" ry="3.5" />
+          </g>
+        )}
+        <FrontTop kind={kind} />
+        <Accessories stage={stage} />
       </g>
     </svg>
   );

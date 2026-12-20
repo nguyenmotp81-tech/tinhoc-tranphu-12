@@ -1,3 +1,4 @@
+import { cheer } from '@/features/gamification/cheer';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StudyTrack } from '@/types/domain';
@@ -41,7 +42,8 @@ export function useSubmitExamAttempt() {
   const { refreshProfile } = useAuth();
   return useMutation({
     mutationFn: (attemptId: string) => submitExamAttempt(attemptId),
-    onSuccess: () => {
+    onSuccess: (result) => {
+      cheer({ kind: 'exam', score: result.score, xp: result.xp_earned });
       void qc.invalidateQueries({ queryKey: ['exam-catalog'] });
       void qc.invalidateQueries({ queryKey: ['exam-history'] });
       void qc.invalidateQueries({ queryKey: ['profile'] });
