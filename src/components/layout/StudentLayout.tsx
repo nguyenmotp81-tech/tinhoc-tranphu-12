@@ -6,11 +6,14 @@ import {
   Home,
   LayoutDashboard,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
   Target,
   Trophy,
   UserCircle,
   Zap,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { SupabaseConfigBanner } from '@/components/common/SupabaseConfigBanner';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -28,9 +31,31 @@ const NAV_ITEMS = [
   { to: '/profile', label: 'Hồ sơ', icon: UserCircle },
 ];
 
+const SIDEBAR_COLLAPSED_KEY = 'tp.sidebarCollapsed';
+
+function readSidebarCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function StudentLayout() {
   const { profile, signOut } = useAuth();
   const navigate = useNavigate();
+  // Thu gọn thanh bên trái thành cột biểu tượng để vùng nội dung rộng hơn (nhớ theo máy)
+  const [collapsed, setCollapsed] = useState(readSidebarCollapsed);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0');
+    } catch {
+      // Trình duyệt chặn lưu trữ: chỉ không nhớ được lựa chọn
+    }
+  }, [collapsed]);
+
+  const containerWidth = collapsed ? 'max-w-[96rem]' : 'max-w-7xl';
 
   const handleSignOut = async () => {
     await signOut();
@@ -43,7 +68,12 @@ export function StudentLayout() {
 
       {/* Topbar trẻ trung cho học sinh */}
       <header className="sticky top-0 z-30 border-b border-indigo-100 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div
+          className={cn(
+            'mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6',
+            containerWidth,
+          )}
+        >
           <Link to="/dashboard" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-amber-300 shadow-sm shadow-indigo-200">
               <GraduationCap className="h-5 w-5" />
@@ -119,17 +149,45 @@ export function StudentLayout() {
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6">
-        {/* Desktop Sidebar gọn gàng */}
-        <aside className="hidden w-56 shrink-0 lg:block">
-          <nav className="sticky top-22 space-y-1.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
+      <div className={cn('mx-auto flex w-full flex-1 gap-6 px-4 py-6 sm:px-6', containerWidth)}>
+        {/* Desktop Sidebar gọn gàng, có nút thu gọn */}
+        <aside className={cn('hidden shrink-0 transition-[width] lg:block', collapsed ? 'w-16' : 'w-56')}>
+          <nav
+            className={cn(
+              'sticky top-22 space-y-1.5 rounded-2xl border border-slate-200/80 bg-white shadow-sm',
+              collapsed ? 'p-2' : 'p-3',
+            )}
+          >
+            <button
+              type="button"
+              onClick={() => setCollapsed((value) => !value)}
+              title={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+              aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+              aria-expanded={!collapsed}
+              className={cn(
+                'flex w-full items-center gap-3 rounded-xl py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-indigo-700 cursor-pointer',
+                collapsed ? 'justify-center px-0' : 'px-3.5',
+              )}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="h-4 w-4 shrink-0" />
+              ) : (
+                <>
+                  <PanelLeftClose className="h-4 w-4 shrink-0" />
+                  <span>Thu gọn</span>
+                </>
+              )}
+            </button>
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
+                title={collapsed ? item.label : undefined}
+                aria-label={collapsed ? item.label : undefined}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all',
+                    'flex items-center gap-3 rounded-xl py-2.5 text-sm font-semibold transition-all',
+                    collapsed ? 'justify-center px-0' : 'px-3.5',
                     isActive
                       ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm shadow-indigo-200'
                       : 'text-slate-600 hover:bg-indigo-50/70 hover:text-indigo-700',
@@ -137,7 +195,7 @@ export function StudentLayout() {
                 }
               >
                 <item.icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                {!collapsed && <span>{item.label}</span>}
               </NavLink>
             ))}
           </nav>
