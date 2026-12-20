@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import type {
   AdminUserSearchRow,
@@ -59,6 +60,14 @@ export async function fetchStudentsTopicStats(
   return data ?? [];
 }
 
+async function edgeFunctionErrorMessage(error: Error, fallback: string): Promise<string> {
+  if (error instanceof FunctionsHttpError) {
+    const payload = (await error.context.json().catch(() => null)) as { error?: string } | null;
+    if (payload?.error) return payload.error;
+  }
+  return fallback;
+}
+
 export async function provisionAccounts(
   payload: ProvisionAccountsPayload,
 ): Promise<ProvisionAccountsResponse> {
@@ -67,7 +76,9 @@ export async function provisionAccounts(
   >('provision-accounts', { body: payload });
 
   if (error) {
-    throw new Error(error.message || 'Không thể kết nối dịch vụ cấp tài khoản.');
+    throw new Error(
+      await edgeFunctionErrorMessage(error, 'Không thể kết nối dịch vụ cấp tài khoản. Vui lòng thử lại sau.'),
+    );
   }
   if (!data) {
     throw new Error('Không nhận được phản hồi từ máy chủ cấp tài khoản.');
@@ -85,7 +96,9 @@ export async function manageAccount(payload: ManageAccountPayload): Promise<void
   );
 
   if (error) {
-    throw new Error(error.message || 'Không thể kết nối dịch vụ quản lý tài khoản.');
+    throw new Error(
+      await edgeFunctionErrorMessage(error, 'Không thể kết nối dịch vụ quản lý tài khoản. Vui lòng thử lại sau.'),
+    );
   }
   if (data?.error) {
     throw new Error(data.error);
