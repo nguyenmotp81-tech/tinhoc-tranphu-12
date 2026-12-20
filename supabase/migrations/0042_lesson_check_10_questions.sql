@@ -3,7 +3,8 @@
 -- Kiểm tra cuối bài: mỗi bài học (45 bài) còn đúng 10 câu, chỉ hỏi nội dung của
 -- chính bài đó (có thể nhắc lại kiến thức bài trước liên quan).
 --   * Bỏ toàn bộ câu lấy từ tài liệu "Bộ 500 câu hỏi trắc nghiệm môn Tin học lớp 10"
---     khỏi kiểm tra cuối bài.
+--     khỏi kiểm tra cuối bài VÀ lưu trữ (is_archived = true) để không còn xuất hiện
+--     ở phần luyện tập (98 câu, không câu nào nằm trong đề thi).
 --   * Thêm 14 câu mới cho 4 bài thiếu câu đúng nội dung (12-A bài 4, 12-F-CS bài 3,
 --     10-F bài 1, 10-F bài 4).
 --   * Câu không được chọn chỉ tắt cờ is_lesson_check (vẫn ở ngân hàng câu hỏi,
@@ -542,5 +543,13 @@ SET is_lesson_check = true
 FROM tmp_lesson_check_keep k
 WHERE q.id = k.question_id
   AND q.is_lesson_check = false;
+
+-- 5) Lưu trữ toàn bộ câu từ tài liệu "Bộ 500 câu hỏi trắc nghiệm môn Tin học lớp 10"
+--    để bỏ khỏi luyện tập (lưu trữ thay vì xóa; lượt làm cũ vẫn giữ nguyên).
+UPDATE public.questions q
+SET is_archived = true,
+    is_lesson_check = false
+WHERE q.content_md LIKE '%Bộ 500 câu%'
+  AND q.is_archived = false;
 
 COMMIT;
