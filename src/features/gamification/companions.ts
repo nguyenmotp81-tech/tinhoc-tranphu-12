@@ -118,6 +118,58 @@ export const COMPANIONS: Record<CompanionKind, CompanionInfo> = {
       'Thử thách càng khó, phần thưởng càng ngầu.',
     ],
   },
+  unicorn: {
+    name: 'Kẹo',
+    species: 'Kỳ lân',
+    blurb: 'Kỳ lân bờm cầu vồng, rắc kim tuyến lấp lánh lên mỗi câu trả lời đúng.',
+    hello: 'Lấp lánh~ Kẹo đến rồi! Mình biến buổi ôn bài thành phép màu nhé!',
+    sound: 'Lấp lánh~',
+    lines: [
+      'Sừng của Kẹo phát sáng mỗi khi em đọc kĩ đề đó.',
+      'Phép màu thật sự là ôn bài đều đặn mỗi ngày.',
+      'Kẹo rắc kim tuyến lên câu em vừa làm đúng nè!',
+      'Sai thì tô màu lại thôi, cầu vồng có tới bảy màu mà.',
+    ],
+  },
+  axolotl: {
+    name: 'Ụt',
+    species: 'Kỳ giông hồng',
+    blurb: 'Lúc nào cũng cười, mọc lại được cả chân. Sai bao nhiêu lần cũng làm lại được.',
+    hello: 'Hihi! Ụt là bạn mới của em. Cười lên nào, mình bắt đầu thôi!',
+    sound: 'Ụt ịt~',
+    lines: [
+      'Ụt mọc lại được chân, em làm lại được bài. Huề nhé!',
+      'Mỉm cười một cái trước khi làm câu tiếp theo đi em.',
+      'Bơi chậm cũng tới nơi, miễn là đừng dừng lại.',
+      'Ụt thấy em hôm nay chăm hơn hôm qua đó!',
+    ],
+  },
+  fox: {
+    name: 'Mít',
+    species: 'Cáo nhỏ',
+    blurb: 'Lanh lợi, tò mò, đánh hơi ra bẫy trong câu hỏi đúng/sai rất nhanh.',
+    hello: 'Hế lô! Mít sẽ cùng em đánh hơi mọi cái bẫy trong đề thi!',
+    sound: 'Hí hí!',
+    lines: [
+      'Đề có chữ "không" là Mít dựng tai lên liền.',
+      'Loại trừ phương án sai trước, Mít mách nhỏ vậy đó.',
+      'Cáo khôn không vội, đọc hết bốn phương án rồi hẵng chọn.',
+      'Đuôi Mít vẫy vẫy vì em vừa tiến bộ đó!',
+    ],
+  },
+  penguin: {
+    name: 'Đậu',
+    species: 'Chim cánh cụt',
+    blurb: 'Đi lạch bạch nhưng trượt băng cực nhanh. Thích đứng thành hàng như mảng trong Python.',
+    hello: 'Lạch bạch… Đậu đến rồi! Mình trượt qua từng bài học nhé!',
+    sound: 'Lạch bạch!',
+    lines: [
+      'Đậu đứng xếp hàng như list: chỉ số bắt đầu từ 0 nha.',
+      'Lạnh tay quá thì nghỉ chút, uống cốc nước ấm đi em.',
+      'Trượt ngã trên băng là chuyện thường, đứng dậy là được.',
+      'Cả đàn cánh cụt đang cổ vũ em đó!',
+    ],
+  },
 };
 
 /** Tên giai đoạn tiến hoá của nhân vật theo cấp độ (1–6). */

@@ -4,6 +4,7 @@ import {
   fetchLeaderboard,
   fetchStudentHome,
   saveMyCompanion,
+  saveMyCompanionOutfit,
   type LeaderboardPeriod,
   type LeaderboardScope,
 } from '../services/gamificationService';
@@ -38,6 +39,16 @@ export function useSetCompanion() {
         qc.invalidateQueries({ queryKey: ['leaderboard'] }),
         refreshProfile(),
       ]);
+    },
+  });
+}
+
+export function useSetCompanionOutfit() {
+  const { refreshProfile } = useAuth();
+  return useMutation({
+    mutationFn: saveMyCompanionOutfit,
+    onSuccess: async () => {
+      await refreshProfile();
     },
   });
 }

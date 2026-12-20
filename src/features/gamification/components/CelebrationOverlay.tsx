@@ -5,6 +5,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { COMPANIONS } from '../companions';
 import { COMPANION_KINDS, type CompanionKind } from '../services/gamificationService';
 import { CompanionAvatar } from './CompanionAvatar';
+import { useMyCompanionOutfit } from '../hooks/useCompanionOutfit';
 
 export interface CelebrationPayload {
   title: string;
@@ -45,6 +46,7 @@ const CONFETTI_PIECES = Array.from({ length: 34 }, (_, idx) => ({
 export function CelebrationOverlay({ data, onClose }: CelebrationOverlayProps) {
   const { profile } = useAuth();
   const kind = asCompanion(profile?.companion);
+  const outfit = useMyCompanionOutfit();
   const buddy = COMPANIONS[kind];
   const line = useMemo(
     () => data?.companionLine ?? GENERIC_CHEERS[Math.floor(Math.random() * GENERIC_CHEERS.length)],
@@ -113,7 +115,14 @@ export function CelebrationOverlay({ data, onClose }: CelebrationOverlayProps) {
               aria-hidden="true"
             />
           </div>
-          <CompanionAvatar kind={kind} level={profile?.level ?? 1} size={116} animated className="mt-1" />
+          <CompanionAvatar
+            kind={kind}
+            level={profile?.level ?? 1}
+            outfit={outfit}
+            size={116}
+            animated
+            className="mt-1"
+          />
         </div>
 
         <p className="mt-4 inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 ring-1 ring-amber-200">

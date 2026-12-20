@@ -57,7 +57,7 @@ export function CompanionPickerModal({
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-5">
-        {/* Chọn 1 trong 8 nhân vật */}
+        {/* Chọn 1 trong 12 nhân vật */}
         <div className="grid gap-3 sm:grid-cols-2">
           {KINDS.map((kind) => {
             const info = COMPANIONS[kind];

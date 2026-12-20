@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { Award, Camera, Flame, History, KeyRound, Save, Sparkles, Wand2, Zap } from 'lucide-react';
+import { Award, Camera, Flame, History, KeyRound, Save, Shirt, Sparkles, Wand2, Zap } from 'lucide-react';
 import { useState, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
@@ -20,6 +20,8 @@ import { BadgeGrid } from '../components/BadgeGrid';
 import { COMPANION_STAGES, COMPANIONS } from '../companions';
 import { CompanionAvatar } from '../components/CompanionAvatar';
 import { CompanionPickerModal } from '../components/CompanionPickerModal';
+import { WardrobeModal } from '../components/WardrobeModal';
+import { sanitizeOutfit } from '../wardrobe';
 import { XpHistoryList } from '../components/XpHistoryList';
 import { useStudentHome } from '../hooks/useGamification';
 
@@ -39,6 +41,7 @@ export function ProfilePage() {
   const { data: home, isLoading: loadingHome } = useStudentHome();
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [wardrobeOpen, setWardrobeOpen] = useState(false);
 
   const {
     register,
@@ -58,6 +61,7 @@ export function ProfilePage() {
 
   const companion = home?.companion ?? 'bit';
   const level = home?.level ?? profile.level;
+  const outfit = sanitizeOutfit(profile.companion_outfit, level);
   const xp = home?.xp ?? profile.xp;
   const levelTitle = home?.level_title ?? 'Tân binh Tin học';
   const streakDays = home?.streak_days ?? profile.streak_days;
@@ -129,6 +133,15 @@ export function ProfilePage() {
         onClose={() => setPickerOpen(false)}
       />
 
+      <WardrobeModal
+        key={`wardrobe-${companion}-${wardrobeOpen ? 'open' : 'closed'}`}
+        open={wardrobeOpen}
+        kind={companion}
+        level={level}
+        current={outfit}
+        onClose={() => setWardrobeOpen(false)}
+      />
+
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">Hồ sơ học tập</h1>
@@ -151,7 +164,7 @@ export function ProfilePage() {
             <div className="bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-800 p-5 text-white">
               <div className="flex items-center gap-4">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
-                  <CompanionAvatar kind={companion} level={level} size={74} animated />
+                  <CompanionAvatar kind={companion} level={level} outfit={outfit} size={74} animated />
                 </div>
                 <div className="min-w-0 flex-1">
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
@@ -178,14 +191,24 @@ export function ProfilePage() {
                     {streakDays} ngày
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setPickerOpen(true)}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-white/15 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/25"
-                >
-                  <Wand2 className="h-3.5 w-3.5 text-amber-300" />
-                  Đổi nhân vật
-                </button>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setWardrobeOpen(true)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-pink-400/90 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/30 transition hover:bg-pink-400"
+                  >
+                    <Shirt className="h-3.5 w-3.5" />
+                    Tủ đồ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPickerOpen(true)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-white/15 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/25"
+                  >
+                    <Wand2 className="h-3.5 w-3.5 text-amber-300" />
+                    Đổi nhân vật
+                  </button>
+                </div>
               </div>
             </div>
           </Card>

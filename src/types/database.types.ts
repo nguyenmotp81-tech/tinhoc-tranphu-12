@@ -28,6 +28,7 @@ export type Database = {
           is_active: boolean;
           companion: Database['public']['Enums']['companion_kind'];
           companion_chosen_at: string | null;
+          companion_outfit: Json;
           created_at: string;
           updated_at: string;
         };
@@ -49,6 +50,7 @@ export type Database = {
           is_active?: boolean;
           companion?: Database['public']['Enums']['companion_kind'];
           companion_chosen_at?: string | null;
+          companion_outfit?: Json;
           created_at?: string;
           updated_at?: string;
         };
@@ -522,6 +524,18 @@ export type Database = {
           },
         ];
       };
+      companion_items: {
+        Row: {
+          id: string;
+          slot: 'hat' | 'glasses' | 'neck' | 'color' | 'bg';
+          name: string;
+          unlock_level: number;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       practice_group_completions: {
         Row: {
           id: string;
@@ -651,6 +665,10 @@ export type Database = {
       set_my_companion: {
         Args: { p_companion: string };
         Returns: string;
+      };
+      set_my_companion_outfit: {
+        Args: { p_outfit: Json };
+        Returns: Json;
       };
       mark_lesson_viewed: {
         Args: { p_lesson_id: string };
@@ -960,7 +978,19 @@ export type Database = {
         | 'complete_practice_set'
         | 'complete_practice_group';
       /** profiles.companion là text có CHECK (không phải ENUM trong CSDL) */
-      companion_kind: 'bit' | 'byte' | 'pixel' | 'code' | 'panda' | 'capy' | 'duck' | 'bunny';
+      companion_kind:
+        | 'bit'
+        | 'byte'
+        | 'pixel'
+        | 'code'
+        | 'panda'
+        | 'capy'
+        | 'duck'
+        | 'bunny'
+        | 'unicorn'
+        | 'axolotl'
+        | 'fox'
+        | 'penguin';
       assignment_type: 'lesson' | 'practice_topic' | 'exam';
       submission_status: 'pending' | 'in_progress' | 'completed' | 'late';
     };

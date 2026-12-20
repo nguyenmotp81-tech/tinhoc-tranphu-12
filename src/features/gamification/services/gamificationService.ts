@@ -1,7 +1,21 @@
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
+import type { CompanionOutfit } from '../wardrobe';
 
-export const COMPANION_KINDS = ['panda', 'capy', 'duck', 'bunny', 'code', 'byte', 'bit', 'pixel'] as const;
+export const COMPANION_KINDS = [
+  'panda',
+  'capy',
+  'duck',
+  'bunny',
+  'code',
+  'byte',
+  'bit',
+  'pixel',
+  'unicorn',
+  'axolotl',
+  'fox',
+  'penguin',
+] as const;
 export type CompanionKind = (typeof COMPANION_KINDS)[number];
 export type LeaderboardPeriod = 'weekly' | 'all_time' | 'improved';
 export type LeaderboardScope = 'school' | 'class';
@@ -122,4 +136,11 @@ export async function saveMyCompanion(kind: CompanionKind): Promise<CompanionKin
   const { error } = await supabase.rpc('set_my_companion', { p_companion: kind });
   if (error) throw new Error(error.message);
   return kind;
+}
+
+/** Lưu bộ đồ cho nhân vật; máy chủ kiểm tra món tồn tại, đúng ô và đã mở khóa. */
+export async function saveMyCompanionOutfit(outfit: CompanionOutfit): Promise<CompanionOutfit> {
+  const { data, error } = await supabase.rpc('set_my_companion_outfit', { p_outfit: outfit });
+  if (error) throw new Error(error.message);
+  return z.record(z.string(), z.string()).parse(data) as CompanionOutfit;
 }

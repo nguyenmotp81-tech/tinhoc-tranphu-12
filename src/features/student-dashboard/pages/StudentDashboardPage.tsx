@@ -11,6 +11,7 @@ import {
   PlayCircle,
   Sparkles,
   Target,
+  Shirt,
   Wand2,
   Zap,
 } from 'lucide-react';
@@ -32,6 +33,8 @@ import {
 import { COMPANION_STAGES, COMPANIONS } from '@/features/gamification/companions';
 import { CompanionAvatar } from '@/features/gamification/components/CompanionAvatar';
 import { CompanionPickerModal } from '@/features/gamification/components/CompanionPickerModal';
+import { WardrobeModal } from '@/features/gamification/components/WardrobeModal';
+import { sanitizeOutfit } from '@/features/gamification/wardrobe';
 import { DailyMissionsCard } from '@/features/gamification/components/DailyMissionsCard';
 import { LeaderboardCard } from '@/features/gamification/components/LeaderboardCard';
 import { XpHistoryList } from '@/features/gamification/components/XpHistoryList';
@@ -64,6 +67,7 @@ export function StudentDashboardPage() {
   const { toast } = useToast();
 
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [wardrobeOpen, setWardrobeOpen] = useState(false);
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
 
@@ -105,6 +109,7 @@ export function StudentDashboardPage() {
   const nextLevelTitle = home?.next_level_title ?? null;
   const nextLevelMinXp = home?.next_level_min_xp ?? null;
   const companion = home?.companion ?? 'bit';
+  const outfit = sanitizeOutfit(profile.companion_outfit, level);
   const streakDays = home?.streak_days ?? profile.streak_days;
   const longestStreak = home?.longest_streak ?? profile.longest_streak;
   const studiedToday = home?.studied_today ?? false;
@@ -197,6 +202,15 @@ export function StudentDashboardPage() {
         onClose={() => setPickerOpen(false)}
       />
 
+      <WardrobeModal
+        key={`wardrobe-${companion}-${wardrobeOpen ? 'open' : 'closed'}`}
+        open={wardrobeOpen}
+        kind={companion}
+        level={level}
+        current={outfit}
+        onClose={() => setWardrobeOpen(false)}
+      />
+
       {homeError && (
         <ErrorState
           message={getErrorMessage(homeError)}
@@ -218,20 +232,30 @@ export function StudentDashboardPage() {
                 {loadingHome ? (
                   <Skeleton className="h-20 w-20 rounded-2xl bg-white/20" />
                 ) : (
-                  <CompanionAvatar kind={companion} level={level} size={96} animated />
+                  <CompanionAvatar kind={companion} level={level} outfit={outfit} size={96} animated />
                 )}
                 <span className="absolute -bottom-2.5 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-extrabold text-slate-950 shadow-sm">
                   Cấp {level}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setPickerOpen(true)}
-                className="mt-4 inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-blue-100 ring-1 ring-white/20 transition hover:bg-white/25 hover:text-white"
-              >
-                <Wand2 className="h-3 w-3 text-amber-300" />
-                <span>Đổi nhân vật</span>
-              </button>
+              <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setWardrobeOpen(true)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-pink-400/90 px-3 py-1 text-[11px] font-bold text-white ring-1 ring-white/30 transition hover:bg-pink-400"
+                >
+                  <Shirt className="h-3 w-3" />
+                  <span>Tủ đồ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-blue-100 ring-1 ring-white/20 transition hover:bg-white/25 hover:text-white"
+                >
+                  <Wand2 className="h-3 w-3 text-amber-300" />
+                  <span>Đổi nhân vật</span>
+                </button>
+              </div>
             </div>
 
             <div className="space-y-2">
