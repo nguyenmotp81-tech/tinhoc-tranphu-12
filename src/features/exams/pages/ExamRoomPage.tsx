@@ -406,7 +406,7 @@ export function ExamRoomPage() {
               </button>
             </div>
 
-            <MarkdownRenderer content={q.content_md} className="text-[15px]" />
+            <MarkdownRenderer preserveLineBreaks content={q.content_md} className="text-[15px]" />
 
             {q.question_type === 'mcq' ? (
               <div className="mt-4 grid gap-2">
@@ -433,7 +433,7 @@ export function ExamRoomPage() {
                       >
                         {opt.key}
                       </span>
-                      <MarkdownRenderer content={opt.text} className="min-w-0 flex-1 text-sm" />
+                      <MarkdownRenderer preserveLineBreaks content={opt.text} className="min-w-0 flex-1 text-sm" />
                     </button>
                   );
                 })}
@@ -451,7 +451,7 @@ export function ExamRoomPage() {
                     >
                       <div className="flex min-w-0 flex-1 gap-2 text-sm">
                         <span className="font-bold text-slate-900">{opt.key})</span>
-                        <MarkdownRenderer content={opt.text} className="min-w-0 flex-1 text-sm" />
+                        <MarkdownRenderer preserveLineBreaks content={opt.text} className="min-w-0 flex-1 text-sm" />
                       </div>
                       <div className="flex shrink-0 gap-1.5">
                         {([true, false] as const).map((v) => (

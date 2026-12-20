@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { MarkdownRenderer } from '@/components/common/MarkdownRenderer';
+import { OptionText } from '@/components/common/OptionText';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
@@ -273,12 +274,12 @@ export function QuestionBankPage() {
                   >
                     {expanded ? (
                       <div className="space-y-2">
-                        <MarkdownRenderer content={q.content_md} className="text-sm" />
+                        <MarkdownRenderer preserveLineBreaks content={q.content_md} className="text-sm" />
                         <ul className="space-y-0.5 text-sm text-slate-700">
                           {(q.options as unknown as Array<{ key: string; text: string }>).map(
                             (o) => (
                               <li key={o.key}>
-                                <b>{o.key}.</b> {o.text}
+                                <b>{o.key}.</b> <OptionText text={o.text} />
                               </li>
                             ),
                           )}

@@ -3,6 +3,7 @@ import { Check, Copy, Maximize2, X } from 'lucide-react';
 import { isValidElement, useState, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
+import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
 import { slugifyVietnamese } from '@/lib/markdown';
 import { cn } from '@/lib/utils';
@@ -10,6 +11,11 @@ import { cn } from '@/lib/utils';
 interface MarkdownRendererProps {
   content: string;
   className?: string;
+  /**
+   * Giữ xuống dòng đơn thành ngắt dòng (dùng cho câu hỏi/phương án nhập từ đề Word,
+   * nơi mỗi dòng là một ý riêng: lược đồ bảng, các bước, đoạn mã chưa rào ```).
+   */
+  preserveLineBreaks?: boolean;
 }
 
 function extractPlainText(node: ReactNode): string {
@@ -69,7 +75,7 @@ function CodeBlockWrapper({
   );
 }
 
-export function MarkdownRenderer({ content, className }: MarkdownRendererProps) {
+export function MarkdownRenderer({ content, className, preserveLineBreaks = false }: MarkdownRendererProps) {
   const [zoomedImg, setZoomedImg] = useState<{ src: string; alt: string } | null>(null);
   const headingCounts = new Map<string, number>();
 
@@ -84,7 +90,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
     <>
       <div className={cn('space-y-4 text-[15px] leading-7 text-slate-700', className)}>
         <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
+          remarkPlugins={preserveLineBreaks ? [remarkGfm, remarkBreaks] : [remarkGfm]}
           rehypePlugins={[rehypeHighlight]}
           components={{
             h1: ({ children }) => (

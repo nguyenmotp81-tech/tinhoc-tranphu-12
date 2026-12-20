@@ -43,7 +43,7 @@ function ReviewItem({ q, no }: { q: ReviewQuestion; no: string }) {
             {formatScore(q.score_awarded)}/{formatScore(q.points)} điểm
           </Badge>
         </div>
-        <MarkdownRenderer content={q.content_md} className="text-sm" />
+        <MarkdownRenderer preserveLineBreaks content={q.content_md} className="text-sm" />
 
         {q.question_type === 'mcq' ? (
           <div className="grid gap-1.5">
@@ -62,7 +62,7 @@ function ReviewItem({ q, no }: { q: ReviewQuestion; no: string }) {
                   }`}
                 >
                   <span className="font-bold">{opt.key}.</span>
-                  <MarkdownRenderer content={opt.text} className="min-w-0 flex-1 text-sm" />
+                  <MarkdownRenderer preserveLineBreaks content={opt.text} className="min-w-0 flex-1 text-sm" />
                   {correct && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />}
                   {chosen && !correct && <XCircle className="h-4 w-4 shrink-0 text-rose-600" />}
                 </div>
@@ -92,7 +92,7 @@ function ReviewItem({ q, no }: { q: ReviewQuestion; no: string }) {
                       <td className="py-1.5 pr-2">
                         <div className="flex gap-1">
                           <b>{opt.key})</b>
-                          <MarkdownRenderer content={opt.text} className="min-w-0 flex-1 text-sm" />
+                          <MarkdownRenderer preserveLineBreaks content={opt.text} className="min-w-0 flex-1 text-sm" />
                         </div>
                       </td>
                       <td className={`py-1.5 text-center font-semibold ${ok ? 'text-emerald-600' : 'text-rose-600'}`}>
@@ -110,7 +110,7 @@ function ReviewItem({ q, no }: { q: ReviewQuestion; no: string }) {
         {q.explanation_md && (
           <div className="rounded-xl bg-indigo-50/70 p-3">
             <p className="mb-1 text-xs font-bold text-indigo-700">Lời giải</p>
-            <MarkdownRenderer content={q.explanation_md} className="text-sm" />
+            <MarkdownRenderer preserveLineBreaks content={q.explanation_md} className="text-sm" />
           </div>
         )}
       </CardContent>

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { MarkdownRenderer } from '@/components/common/MarkdownRenderer';
+import { OptionText } from '@/components/common/OptionText';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
@@ -234,7 +235,7 @@ export function LessonCheckQuiz({
                 )}
               </div>
 
-              <MarkdownRenderer content={q.content_md} className="text-sm" />
+              <MarkdownRenderer preserveLineBreaks content={q.content_md} className="text-sm" />
 
               {/* Phương án MCQ */}
               {q.question_type === 'mcq' && (
@@ -268,7 +269,7 @@ export function LessonCheckQuiz({
                         >
                           {opt.key}
                         </span>
-                        <span className="leading-6">{opt.text}</span>
+                        <OptionText text={opt.text} className="leading-6" />
                       </button>
                     );
                   })}
@@ -291,7 +292,7 @@ export function LessonCheckQuiz({
                       >
                         <div className="flex items-start gap-2 text-sm text-slate-800">
                           <span className="font-bold text-indigo-700">{opt.key})</span>
-                          <span>{opt.text}</span>
+                          <OptionText text={opt.text} />
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
                           <button
@@ -358,7 +359,7 @@ export function LessonCheckQuiz({
                   </p>
                   {feedback.explanation_md && (
                     <div className="mt-2 border-t border-black/10 pt-2">
-                      <MarkdownRenderer content={feedback.explanation_md} className="text-sm" />
+                      <MarkdownRenderer preserveLineBreaks content={feedback.explanation_md} className="text-sm" />
                     </div>
                   )}
                 </div>

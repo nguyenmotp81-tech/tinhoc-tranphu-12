@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ErrorState } from '@/components/common/ErrorState';
 import { MarkdownRenderer } from '@/components/common/MarkdownRenderer';
+import { OptionText } from '@/components/common/OptionText';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
@@ -292,11 +293,11 @@ export function TeacherExamDetailPage() {
                           )}
                         </summary>
                         <div className="mt-2 space-y-2 border-t border-slate-100 pt-2">
-                          <MarkdownRenderer content={i.question.content_md} className="text-sm" />
+                          <MarkdownRenderer preserveLineBreaks content={i.question.content_md} className="text-sm" />
                           <ul className="text-xs text-slate-700">
                             {(i.question.options as unknown as { key: string; text: string }[]).map((o) => (
                               <li key={o.key}>
-                                <b>{o.key}.</b> {o.text}
+                                <b>{o.key}.</b> <OptionText text={o.text} />
                               </li>
                             ))}
                           </ul>

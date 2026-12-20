@@ -17,6 +17,7 @@ import { Link } from 'react-router-dom';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { MarkdownRenderer } from '@/components/common/MarkdownRenderer';
+import { OptionText } from '@/components/common/OptionText';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
@@ -745,7 +746,7 @@ export function TopicPracticeArena({
                                 .join(' · ')}
                         </p>
                         {fb.explanation_md && (
-                          <MarkdownRenderer content={fb.explanation_md} className="text-sm" />
+                          <MarkdownRenderer preserveLineBreaks content={fb.explanation_md} className="text-sm" />
                         )}
                         <TheoryLink feedback={fb} />
                       </div>
@@ -832,7 +833,7 @@ export function TopicPracticeArena({
                     )}
                   </div>
 
-                  <MarkdownRenderer content={q.content_md} className="text-sm" />
+                  <MarkdownRenderer preserveLineBreaks content={q.content_md} className="text-sm" />
 
                   {q.question_type === 'mcq' && (
                     <div className="mt-4 grid gap-2.5">
@@ -874,7 +875,7 @@ export function TopicPracticeArena({
                             >
                               {opt.key}
                             </span>
-                            <span className="leading-6">{opt.text}</span>
+                            <OptionText text={opt.text} className="leading-6" />
                           </button>
                         );
                       })}
@@ -902,7 +903,7 @@ export function TopicPracticeArena({
                           >
                             <div className="flex items-start gap-2 text-sm text-slate-800">
                               <span className="font-bold text-indigo-700">{opt.key})</span>
-                              <span>{opt.text}</span>
+                              <OptionText text={opt.text} />
                             </div>
                             <div className="flex shrink-0 items-center gap-2">
                               {([true, false] as const).map((val) => (
@@ -990,7 +991,7 @@ export function TopicPracticeArena({
                       </p>
                       {feedback.explanation_md && (
                         <div className="border-t border-black/10 pt-2">
-                          <MarkdownRenderer content={feedback.explanation_md} className="text-sm" />
+                          <MarkdownRenderer preserveLineBreaks content={feedback.explanation_md} className="text-sm" />
                         </div>
                       )}
                       <TheoryLink feedback={feedback} />
