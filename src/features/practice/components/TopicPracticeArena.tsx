@@ -34,7 +34,12 @@ import type {
   TrueFalseAnswer,
   TrueFalseOption,
 } from '@/types/domain';
-import { useSubmitPracticeAnswer, useTopicPracticeQuestions } from '../hooks/usePractice';
+import {
+  usePracticeGroupQuestions,
+  usePracticeGroups,
+  useSubmitPracticeAnswer,
+  useTopicPracticeQuestions,
+} from '../hooks/usePractice';
 import type {
   CodeLanguageFilter,
   PracticeMode,
@@ -72,7 +77,10 @@ const CODE_LANGUAGE_LABELS: Record<CodeLanguageFilter, string> = {
 };
 
 /** Điểm tối đa theo thang đề thi: trắc nghiệm 0,25đ; Đúng/Sai 1,00đ. */
-const MAX_POINTS: Record<QuestionType, number> = { mcq: 0.25, true_false_group: 1 };
+const MAX_POINTS: Record<QuestionType, number> = {
+  mcq: 0.25,
+  true_false_group: 1,
+};
 
 function detectCodeLanguage(contentMd: string): Exclude<CodeLanguageFilter, 'any'> | null {
   const match = /```(html|css|python|sql)\b/i.exec(contentMd);
@@ -87,7 +95,10 @@ function isAnswerComplete(q: PracticeQuestionItem, answer: QuestionAnswer | unde
 }
 
 function formatPoints(value: number): string {
-  return value.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return value.toLocaleString('vi-VN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 function TheoryLink({ feedback }: { feedback: PracticeSubmitResponse }) {
@@ -117,6 +128,9 @@ export function TopicPracticeArena({
   const [questionType, setQuestionType] = useState<QuestionType | 'all'>('all');
   const [codeLanguage, setCodeLanguage] = useState<CodeLanguageFilter | 'all'>('all');
   const [sessionSize, setSessionSize] = useState<number>(20);
+  /** Trong một chủ đề: mặc định luyện theo nhóm 25–30 câu; "free" = bộ lọc ngẫu nhiên như cũ. */
+  const [practiceView, setPracticeView] = useState<'group' | 'free'>('group');
+  const [groupNo, setGroupNo] = useState<number | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [draftAnswers, setDraftAnswers] = useState<Record<string, QuestionAnswer>>({});
   const [feedbackMap, setFeedbackMap] = useState<Record<string, PracticeSubmitResponse>>({});
@@ -141,10 +155,36 @@ export function TopicPracticeArena({
     [topicId, cognitiveLevel, effectiveQuestionType, codeLanguage, mode, sessionSize],
   );
 
-  const { data: questions, isLoading, isFetching, error, refetch } = useTopicPracticeQuestions(
-    queryParams,
-    true,
+  const groupMode = topicId !== null && practiceView === 'group';
+  const groupsQuery = usePracticeGroups(topicId);
+  const groups = useMemo(() => groupsQuery.data ?? [], [groupsQuery.data]);
+
+  // Đổi chủ đề → chọn lại nhóm
+  useEffect(() => {
+    setGroupNo(null);
+  }, [topicId]);
+
+  // Mặc định mở nhóm đầu tiên chưa làm xong
+  useEffect(() => {
+    if (groupNo !== null || groups.length === 0) return;
+    const firstUnfinished = groups.find((g) => g.answered_count < g.question_count);
+    setGroupNo((firstUnfinished ?? groups[0]).group_no);
+  }, [groups, groupNo]);
+
+  const freeQuery = useTopicPracticeQuestions(queryParams, !groupMode);
+  const groupQuery = usePracticeGroupQuestions(
+    groupMode ? topicId : null,
+    groupMode ? groupNo : null,
   );
+  const activeQuery = groupMode ? groupQuery : freeQuery;
+  const { data: questions, isFetching, error, refetch } = activeQuery;
+  const isLoading =
+    activeQuery.isLoading ||
+    (groupMode && groupsQuery.isLoading) ||
+    (groupMode && groupNo === null && groups.length > 0);
+  const activeGroup = groups.find((g) => g.group_no === groupNo) ?? null;
+  const nextGroup =
+    groupNo !== null ? (groups.find((g) => g.group_no === groupNo + 1) ?? null) : null;
   const submitMutation = useSubmitPracticeAnswer();
 
   const resetSession = () => {
@@ -163,7 +203,16 @@ export function TopicPracticeArena({
     setCurrentIdx(0);
     timeSpentRef.current = {};
     questionStartRef.current = Date.now();
-  }, [topicId, mode, cognitiveLevel, questionType, codeLanguage, sessionSize]);
+  }, [
+    topicId,
+    mode,
+    cognitiveLevel,
+    questionType,
+    codeLanguage,
+    sessionSize,
+    practiceView,
+    groupNo,
+  ]);
 
   const list = useMemo(() => questions ?? [], [questions]);
   const safeIdx = list.length > 0 ? Math.min(currentIdx, list.length - 1) : 0;
@@ -173,7 +222,8 @@ export function TopicPracticeArena({
   const trackTimeAndGo = (nextIdx: number) => {
     if (activeQuestion) {
       const spent = (Date.now() - questionStartRef.current) / 1000;
-      timeSpentRef.current[activeQuestion.id] = (timeSpentRef.current[activeQuestion.id] ?? 0) + spent;
+      timeSpentRef.current[activeQuestion.id] =
+        (timeSpentRef.current[activeQuestion.id] ?? 0) + spent;
     }
     questionStartRef.current = Date.now();
     setCurrentIdx(nextIdx);
@@ -218,8 +268,18 @@ export function TopicPracticeArena({
 
   const handleRetryWrong = () => {
     resetSession();
+    if (groupMode) {
+      setPracticeView('free');
+      setMode('wrong_only');
+      return;
+    }
     if (mode === 'wrong_only') void refetch();
     else setMode('wrong_only');
+  };
+
+  const handleGoNextGroup = () => {
+    if (!nextGroup) return;
+    setGroupNo(nextGroup.group_no);
   };
 
   const handleSelectMcq = (questionId: string, key: McqOption['key']) => {
@@ -277,7 +337,9 @@ export function TopicPracticeArena({
     const pending = list.filter(
       (q) => !feedbackMap[q.id] && isAnswerComplete(q, draftAnswers[q.id]),
     );
-    const blank = list.filter((q) => !feedbackMap[q.id] && !isAnswerComplete(q, draftAnswers[q.id]));
+    const blank = list.filter(
+      (q) => !feedbackMap[q.id] && !isAnswerComplete(q, draftAnswers[q.id]),
+    );
 
     if (pending.length === 0 && answeredCount === 0) {
       toast({
@@ -340,15 +402,17 @@ export function TopicPracticeArena({
               {topicId === null
                 ? 'Luyện ngẫu nhiên — Tất cả chủ đề'
                 : compactHeader
-                  ? `Luyện đề các tỉnh — Chủ đề ${topicCode ?? ''}`
-                  : topicTitle
-                    ? `Chủ đề ${topicCode}: ${topicTitle}`
-                    : 'Ngân hàng câu hỏi'}
+                  ? `Luyện đề các tỉnh — Chủ đề ${topicCode ?? ''}${groupMode && activeGroup ? ` · Nhóm ${activeGroup.group_no}/${groups.length}` : ''}`
+                  : groupMode && activeGroup && topicTitle
+                    ? `Chủ đề ${topicCode} · Nhóm ${activeGroup.group_no}/${groups.length}`
+                    : topicTitle
+                      ? `Chủ đề ${topicCode}: ${topicTitle}`
+                      : 'Ngân hàng câu hỏi'}
             </h2>
           </div>
           <p className="mt-0.5 text-xs text-slate-500">
-            Chọn đáp án rồi bấm "Kiểm tra" từng câu hoặc "Nộp bài" để chấm cả lượt. Máy chủ chấm điểm
-            theo thang Bộ GD&amp;ĐT và lưu vào lịch sử luyện tập.
+            Chọn đáp án rồi bấm "Kiểm tra" từng câu hoặc "Nộp bài" để chấm cả lượt. Máy chủ chấm
+            điểm theo thang Bộ GD&amp;ĐT và lưu vào lịch sử luyện tập.
           </p>
         </div>
 
@@ -363,95 +427,162 @@ export function TopicPracticeArena({
             leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
             onClick={handleRefreshSet}
           >
-            Bộ câu mới
+            {groupMode ? 'Làm lại nhóm' : 'Bộ câu mới'}
           </Button>
         </div>
       </CardHeader>
 
       <CardContent className="space-y-5">
+        {topicId !== null && (
+          <div className="space-y-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-slate-700">
+                {groupMode
+                  ? 'Làm lần lượt từng nhóm (khoảng 25–30 câu, đủ mức Biết – Hiểu – Vận dụng).'
+                  : 'Tự chọn bộ câu theo bộ lọc.'}
+              </p>
+              <div className="flex gap-1.5">
+                {(
+                  [
+                    { key: 'group', label: 'Luyện theo nhóm' },
+                    { key: 'free', label: 'Tự chọn bộ lọc' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setPracticeView(item.key)}
+                    className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                      practiceView === item.key
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {groupMode && groups.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {groups.map((g) => {
+                  const done = g.answered_count >= g.question_count;
+                  const isCurrent = g.group_no === groupNo;
+                  return (
+                    <button
+                      key={g.group_no}
+                      type="button"
+                      onClick={() => setGroupNo(g.group_no)}
+                      title={`Biết ${g.biet_count} · Hiểu ${g.hieu_count} · Vận dụng ${g.van_dung_count}`}
+                      className={`flex cursor-pointer flex-col items-start rounded-xl px-3 py-1.5 text-left text-xs transition ${
+                        isCurrent
+                          ? 'bg-indigo-600 text-white ring-2 ring-indigo-300'
+                          : done
+                            ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-100'
+                            : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-indigo-50'
+                      }`}
+                    >
+                      <span className="flex items-center gap-1 font-bold">
+                        {done && <CheckCircle2 className="h-3.5 w-3.5" />}
+                        Nhóm {g.group_no}
+                      </span>
+                      <span className={isCurrent ? 'text-indigo-100' : 'text-slate-500'}>
+                        {g.answered_count}/{g.question_count} câu · đúng {g.correct_count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Bộ lọc */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                { key: 'random', label: 'Ngẫu nhiên' },
-                { key: 'unanswered', label: 'Chưa làm' },
-                { key: 'wrong_only', label: 'Làm lại câu sai' },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setMode(item.key)}
-                className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                  mode === item.key
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Lọc dạng câu hỏi"
-              value={effectiveQuestionType}
-              onChange={(e) => setQuestionType(e.target.value as QuestionType | 'all')}
-              className={filterSelectClass}
-            >
-              <option value="all">
-                {supportsTrueFalse ? 'Mọi dạng câu' : 'Trắc nghiệm 4 lựa chọn'}
-              </option>
-              {supportsTrueFalse && (
-                <>
-                  <option value="mcq">Trắc nghiệm 4 lựa chọn</option>
-                  <option value="true_false_group">Đúng / Sai (4 ý)</option>
-                </>
-              )}
-            </select>
-
-            <select
-              aria-label="Lọc mức độ nhận thức"
-              value={cognitiveLevel}
-              onChange={(e) => setCognitiveLevel(e.target.value as CognitiveLevel | 'all')}
-              className={filterSelectClass}
-            >
-              <option value="all">Mọi mức độ</option>
-              <option value="biet">Mức Biết</option>
-              <option value="hieu">Mức Hiểu</option>
-              <option value="van_dung">Mức Vận dụng</option>
-            </select>
-
-            <select
-              aria-label="Lọc câu đọc hiểu đoạn mã"
-              value={codeLanguage}
-              onChange={(e) => setCodeLanguage(e.target.value as CodeLanguageFilter | 'all')}
-              className={filterSelectClass}
-            >
-              <option value="all">Mọi câu hỏi</option>
-              <option value="any">Câu đọc hiểu mã (mọi ngôn ngữ)</option>
-              <option value="html">Đọc mã HTML</option>
-              <option value="css">Đọc mã CSS</option>
-              <option value="python">Đọc mã Python</option>
-              <option value="sql">Đọc mã SQL</option>
-            </select>
-
-            <select
-              aria-label="Số câu mỗi lượt"
-              value={sessionSize}
-              onChange={(e) => setSessionSize(Number(e.target.value))}
-              className={filterSelectClass}
-            >
-              {SESSION_SIZES.map((n) => (
-                <option key={n} value={n}>
-                  {n} câu / lượt
-                </option>
+        {!groupMode && (
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { key: 'random', label: 'Ngẫu nhiên' },
+                  { key: 'unanswered', label: 'Chưa làm' },
+                  { key: 'wrong_only', label: 'Làm lại câu sai' },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setMode(item.key)}
+                  className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                    mode === item.key
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50'
+                  }`}
+                >
+                  {item.label}
+                </button>
               ))}
-            </select>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Lọc dạng câu hỏi"
+                value={effectiveQuestionType}
+                onChange={(e) => setQuestionType(e.target.value as QuestionType | 'all')}
+                className={filterSelectClass}
+              >
+                <option value="all">
+                  {supportsTrueFalse ? 'Mọi dạng câu' : 'Trắc nghiệm 4 lựa chọn'}
+                </option>
+                {supportsTrueFalse && (
+                  <>
+                    <option value="mcq">Trắc nghiệm 4 lựa chọn</option>
+                    <option value="true_false_group">Đúng / Sai (4 ý)</option>
+                  </>
+                )}
+              </select>
+
+              <select
+                aria-label="Lọc mức độ nhận thức"
+                value={cognitiveLevel}
+                onChange={(e) => setCognitiveLevel(e.target.value as CognitiveLevel | 'all')}
+                className={filterSelectClass}
+              >
+                <option value="all">Mọi mức độ</option>
+                <option value="biet">Mức Biết</option>
+                <option value="hieu">Mức Hiểu</option>
+                <option value="van_dung">Mức Vận dụng</option>
+              </select>
+
+              <select
+                aria-label="Lọc câu đọc hiểu đoạn mã"
+                value={codeLanguage}
+                onChange={(e) => setCodeLanguage(e.target.value as CodeLanguageFilter | 'all')}
+                className={filterSelectClass}
+              >
+                <option value="all">Mọi câu hỏi</option>
+                <option value="any">Câu đọc hiểu mã (mọi ngôn ngữ)</option>
+                <option value="html">Đọc mã HTML</option>
+                <option value="css">Đọc mã CSS</option>
+                <option value="python">Đọc mã Python</option>
+                <option value="sql">Đọc mã SQL</option>
+              </select>
+
+              <select
+                aria-label="Số câu mỗi lượt"
+                value={sessionSize}
+                onChange={(e) => setSessionSize(Number(e.target.value))}
+                className={filterSelectClass}
+              >
+                {SESSION_SIZES.map((n) => (
+                  <option key={n} value={n}>
+                    {n} câu / lượt
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-        </div>
+        )}
 
         {isLoading ? (
           <div className="space-y-3">
@@ -526,6 +657,16 @@ export function TopicPracticeArena({
             </div>
 
             <div className="flex flex-wrap gap-2">
+              {groupMode && nextGroup && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  rightIcon={<ArrowRight className="h-4 w-4" />}
+                  onClick={handleGoNextGroup}
+                >
+                  Sang Nhóm {nextGroup.group_no}
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="gold"
@@ -540,7 +681,7 @@ export function TopicPracticeArena({
                 leftIcon={<RefreshCw className="h-4 w-4" />}
                 onClick={handleRefreshSet}
               >
-                Làm bộ câu mới
+                {groupMode ? 'Làm lại nhóm này' : 'Làm bộ câu mới'}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setShowSummary(false)}>
                 Xem lại từng câu
@@ -862,8 +1003,8 @@ export function TopicPracticeArena({
             {/* Nộp bài cả lượt */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-3">
               <p className="text-xs text-slate-600">
-                Đã chấm <b>{answeredCount}</b>/{list.length} câu · chờ chấm <b>{pendingCount}</b> câu
-                đã chọn đủ đáp án.
+                Đã chấm <b>{answeredCount}</b>/{list.length} câu · chờ chấm <b>{pendingCount}</b>{' '}
+                câu đã chọn đủ đáp án.
               </p>
               <Button
                 size="sm"

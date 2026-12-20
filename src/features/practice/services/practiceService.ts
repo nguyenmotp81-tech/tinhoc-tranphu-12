@@ -50,6 +50,37 @@ export async function fetchPracticeQuestions(
   return data ?? [];
 }
 
+/** Một nhóm luyện đề các tỉnh (~25–30 câu) của chủ đề, kèm tiến độ của học sinh. */
+export interface PracticeGroupSummary {
+  group_no: number;
+  question_count: number;
+  biet_count: number;
+  hieu_count: number;
+  van_dung_count: number;
+  answered_count: number;
+  correct_count: number;
+}
+
+export async function fetchPracticeGroups(topicId: string): Promise<PracticeGroupSummary[]> {
+  const { data, error } = await supabase.rpc('get_practice_groups', {
+    p_topic_id: topicId,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function fetchPracticeGroupQuestions(
+  topicId: string,
+  groupNo: number,
+): Promise<PracticeQuestionItem[]> {
+  const { data, error } = await supabase.rpc('get_practice_group_questions', {
+    p_topic_id: topicId,
+    p_group_no: groupNo,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
 export async function fetchPublishedTopics(): Promise<TopicRow[]> {
   const { data, error } = await supabase
     .from('topics')
@@ -111,11 +142,16 @@ export async function fetchMyPracticeHistory(
 ): Promise<PracticeHistoryItem[]> {
   const { data, error } = await supabase
     .from('practice_attempts')
-    .select('id, question_id, topic_id, is_correct, score_ratio, xp_earned, time_spent_sec, created_at')
+    .select(
+      'id, question_id, topic_id, is_correct, score_ratio, xp_earned, time_spent_sec, created_at',
+    )
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
     .limit(limit);
 
   if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => ({ ...row, score_ratio: Number(row.score_ratio) }));
+  return (data ?? []).map((row) => ({
+    ...row,
+    score_ratio: Number(row.score_ratio),
+  }));
 }

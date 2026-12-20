@@ -3,6 +3,8 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { QuestionAnswer } from '@/types/domain';
 import {
   fetchMyPracticeHistory,
+  fetchPracticeGroupQuestions,
+  fetchPracticeGroups,
   fetchPracticeQuestions,
   fetchPublishedTopics,
   fetchTopicQuestionCounts,
@@ -17,6 +19,26 @@ export function useTopicPracticeQuestions(params: PracticeFilterParams, enabled 
     enabled: Boolean(user?.id) && enabled,
     staleTime: 1000 * 60 * 3,
     queryFn: () => fetchPracticeQuestions(params),
+  });
+}
+
+export function usePracticeGroups(topicId: string | null) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['practice-groups', user?.id, topicId],
+    enabled: Boolean(user?.id) && Boolean(topicId),
+    staleTime: 1000 * 30,
+    queryFn: () => fetchPracticeGroups(topicId!),
+  });
+}
+
+export function usePracticeGroupQuestions(topicId: string | null, groupNo: number | null) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['practice-group-questions', user?.id, topicId, groupNo],
+    enabled: Boolean(user?.id) && Boolean(topicId) && groupNo !== null,
+    staleTime: 1000 * 60 * 3,
+    queryFn: () => fetchPracticeGroupQuestions(topicId!, groupNo!),
   });
 }
 
@@ -62,6 +84,7 @@ export function useSubmitPracticeAnswer() {
       void queryClient.invalidateQueries({ queryKey: ['my-badges'] });
       void queryClient.invalidateQueries({ queryKey: ['my-topic-mastery'] });
       void queryClient.invalidateQueries({ queryKey: ['practice-history'] });
+      void queryClient.invalidateQueries({ queryKey: ['practice-groups'] });
       void refreshProfile();
     },
   });

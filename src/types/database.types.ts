@@ -665,6 +665,31 @@ export type Database = {
           options: Json;
         }[];
       };
+      get_practice_groups: {
+        Args: { p_topic_id: string };
+        Returns: {
+          group_no: number;
+          question_count: number;
+          biet_count: number;
+          hieu_count: number;
+          van_dung_count: number;
+          answered_count: number;
+          correct_count: number;
+        }[];
+      };
+      get_practice_group_questions: {
+        Args: { p_topic_id: string; p_group_no: number };
+        Returns: {
+          id: string;
+          topic_id: string;
+          lesson_id: string | null;
+          question_type: Database['public']['Enums']['question_type'];
+          cognitive_level: Database['public']['Enums']['cognitive_level'];
+          track: Database['public']['Enums']['topic_track'];
+          content_md: string;
+          options: Json;
+        }[];
+      };
       submit_practice_answer: {
         Args: {
           p_question_id: string;
