@@ -12,7 +12,7 @@ import {
   Star,
   Zap,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ErrorState } from '@/components/common/ErrorState';
 import { MarkdownRenderer } from '@/components/common/MarkdownRenderer';
@@ -29,6 +29,32 @@ import { LessonCheckQuiz } from '../components/LessonCheckQuiz';
 import { LessonNotesPanel } from '../components/LessonNotesPanel';
 import { useLessonDetail } from '../hooks/useLibrary';
 import { markLessonViewed, recordLessonStudyTime } from '../services/libraryService';
+
+/** Khoảng chừa cho thanh tiêu đề dính (khớp scroll-mt-24 = 96px của tiêu đề mục). */
+const SECTION_OFFSET_PX = 96;
+
+/**
+ * Cuộn tới mục khi bấm Mục lục bài học. Ảnh phía trên tải xong giữa chừng có thể
+ * đẩy nội dung xuống, nên khi cuộn xong kiểm tra lại một lần và chỉnh cho khớp.
+ */
+function scrollToSection(event: MouseEvent<HTMLAnchorElement>, id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  event.preventDefault();
+  window.history.replaceState(window.history.state, '', `#${id}`);
+  const drift = () => target.getBoundingClientRect().top - SECTION_OFFSET_PX;
+  if (Math.abs(drift()) < 2) return;
+  let done = false;
+  const correct = () => {
+    if (done) return;
+    done = true;
+    window.removeEventListener('scrollend', correct);
+    if (Math.abs(drift()) > 12) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+  };
+  window.addEventListener('scrollend', correct);
+  window.setTimeout(correct, 2500);
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 export function LessonDetailPage() {
   const { topicSlug, lessonSlug } = useParams<{ topicSlug: string; lessonSlug: string }>();
@@ -290,6 +316,7 @@ export function LessonDetailPage() {
                     <li key={item.id} className={item.level === 3 ? 'pl-3.5' : ''}>
                       <a
                         href={`#${item.id}`}
+                        onClick={(event) => scrollToSection(event, item.id)}
                         className="block rounded-lg px-2 py-1 text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700"
                       >
                         {item.text}
@@ -299,6 +326,7 @@ export function LessonDetailPage() {
                   <li>
                     <a
                       href="#tu-kiem-tra"
+                      onClick={(event) => scrollToSection(event, 'tu-kiem-tra')}
                       className="block rounded-lg px-2 py-1 font-semibold text-amber-700 transition hover:bg-amber-50"
                     >
                       → Câu hỏi tự kiểm tra cuối bài

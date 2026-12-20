@@ -17,10 +17,21 @@ export function slugifyVietnamese(input: string): string {
     .replace(/-+/g, '-');
 }
 
+/** Tạo id tiêu đề không trùng trong một bài: "muc", "muc-1", "muc-2"... */
+export function createHeadingIdAssigner(): (text: string) => string {
+  const counts = new Map<string, number>();
+  return (text: string) => {
+    const baseId = slugifyVietnamese(text) || 'muc';
+    const seen = counts.get(baseId) ?? 0;
+    counts.set(baseId, seen + 1);
+    return seen === 0 ? baseId : `${baseId}-${seen}`;
+  };
+}
+
 export function extractMarkdownToc(markdown: string): TocItem[] {
   const lines = markdown.split(/\r?\n/);
   const items: TocItem[] = [];
-  const counts = new Map<string, number>();
+  const nextId = createHeadingIdAssigner();
   let inCodeBlock = false;
 
   for (const rawLine of lines) {
@@ -42,12 +53,7 @@ export function extractMarkdownToc(markdown: string): TocItem[] {
 
     if (!text) continue;
 
-    const baseId = slugifyVietnamese(text) || 'muc';
-    const seen = counts.get(baseId) ?? 0;
-    counts.set(baseId, seen + 1);
-    const id = seen === 0 ? baseId : `${baseId}-${seen}`;
-
-    items.push({ id, text, level });
+    items.push({ id: nextId(text), text, level });
   }
 
   return items;
