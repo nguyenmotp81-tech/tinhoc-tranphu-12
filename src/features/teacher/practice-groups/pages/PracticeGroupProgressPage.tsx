@@ -100,6 +100,14 @@ export function PracticeGroupProgressPage() {
                 <Skeleton key={i} className="h-10 w-full" />
               ))}
             </div>
+          ) : error && /could not find the function|PGRST202|does not exist/i.test(error.message) ? (
+            <div className="p-4">
+              <EmptyState
+                icon={<Layers className="h-6 w-6" />}
+                title="Tính năng đang chờ kích hoạt"
+                description="Phần theo dõi tiến độ luyện đề sẽ hiển thị sau khi cơ sở dữ liệu được cập nhật."
+              />
+            </div>
           ) : error ? (
             <div className="p-4">
               <ErrorState message={error.message} onRetry={() => void refetch()} />

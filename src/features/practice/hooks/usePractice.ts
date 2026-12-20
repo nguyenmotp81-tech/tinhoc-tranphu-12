@@ -45,14 +45,14 @@ export function usePracticeGroups(topicId: string | null) {
         const was = before.answered.get(g.group_no);
         if (was !== undefined && was < g.question_count && g.answered_count >= g.question_count) {
           // Thưởng do máy chủ ghi khi nhóm vừa hoàn thành: 40 XP + 10 XP/sao (chỉ lần đầu)
-          const fresh = g.completed_at !== null && Date.now() - new Date(g.completed_at).getTime() < 5 * 60_000;
+          const fresh = g.completed_at != null && Date.now() - new Date(g.completed_at).getTime() < 5 * 60_000;
           cheer({
             kind: 'practice_group',
             groupNo: g.group_no,
             correct: g.correct_count,
             total: g.question_count,
             stars: g.stars ?? undefined,
-            xp: fresh && g.stars !== null ? 40 + g.stars * 10 : undefined,
+            xp: fresh && g.stars != null ? 40 + g.stars * 10 : undefined,
           });
           break;
         }

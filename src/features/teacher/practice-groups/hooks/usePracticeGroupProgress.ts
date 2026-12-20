@@ -10,5 +10,6 @@ export function usePracticeGroupProgress(classFilter?: string) {
     queryFn: () => fetchPracticeGroupProgress(classFilter),
     enabled,
     staleTime: 1000 * 60,
+    retry: false,
   });
 }

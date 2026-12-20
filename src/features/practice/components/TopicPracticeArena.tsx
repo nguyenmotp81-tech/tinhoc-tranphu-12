@@ -443,7 +443,7 @@ export function TopicPracticeArena({
                     ? 'Làm lần lượt từng nhóm (khoảng 25–30 câu, đủ mức Biết – Hiểu – Vận dụng).'
                     : 'Tự chọn bộ câu theo bộ lọc.'}
                 </p>
-                {groupMode && (
+                {groupMode && groups.some((g) => g.best_stars !== undefined) && (
                   <p className="mt-0.5 text-[11px] text-slate-500">
                     Làm hết một nhóm: <b className="text-indigo-700">+40 XP</b>, thêm{' '}
                     <b className="text-amber-600">+10 XP mỗi sao</b> (★ đúng từ 50%, ★★ từ 70%, ★★★ từ 90%).
@@ -500,7 +500,7 @@ export function TopicPracticeArena({
                       <span className={isCurrent ? 'text-indigo-100' : 'text-slate-500'}>
                         {g.answered_count}/{g.question_count} câu · đúng {g.correct_count}
                       </span>
-                      {g.best_stars !== null && (
+                      {g.best_stars != null && (
                         <span
                           className={`tracking-wider ${isCurrent ? 'text-amber-200' : 'text-amber-500'}`}
                           aria-label={`Đạt ${g.best_stars}/3 sao`}
