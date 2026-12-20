@@ -112,7 +112,8 @@ export function LessonDetailPage() {
   }, [lessonId]);
 
   const tocItems = useMemo(
-    () => extractMarkdownToc(data?.lesson.content_md ?? ''),
+    // Chỉ hiện các mục chính (tiêu đề ##) cho mục lục gọn
+    () => extractMarkdownToc(data?.lesson.content_md ?? '').filter((item) => item.level === 2),
     [data?.lesson.content_md],
   );
 
@@ -313,7 +314,7 @@ export function LessonDetailPage() {
               <CardContent className="pt-3">
                 <ul className="space-y-1.5 text-xs">
                   {tocItems.map((item) => (
-                    <li key={item.id} className={item.level === 3 ? 'pl-3.5' : ''}>
+                    <li key={item.id}>
                       <a
                         href={`#${item.id}`}
                         onClick={(event) => scrollToSection(event, item.id)}
