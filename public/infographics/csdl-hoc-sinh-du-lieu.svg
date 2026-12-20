@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1227 478" width="1227" height="478" font-family="'Segoe UI','Be Vietnam Pro',Arial,sans-serif">
+<rect width="1227" height="478" fill="#ffffff"/>
+<rect width="1227" height="6" fill="#4338ca"/>
+<text x="24" y="40" font-size="22" font-weight="700" fill="#1e2433">CSDL QuanLiHocTap (quản lí học sinh)</text>
+<text x="1203" y="40" font-size="13" fill="#5a6377" text-anchor="end">Cấu trúc bảng và các bản ghi mẫu</text>
+<path d="M74 156 V72 H796 V156" fill="none" stroke="#4338ca" stroke-width="2"/>
+<circle cx="74" cy="156" r="4" fill="#4338ca"/>
+<path d="M790 147 L796 156 L802 147" fill="none" stroke="#4338ca" stroke-width="2"/>
+<text x="80" y="68" font-size="13" font-weight="700" fill="#4338ca">1</text>
+<text x="788" y="68" font-size="13" font-weight="700" fill="#4338ca" text-anchor="end">N</text>
+<path d="M372 156 V94 H950 V156" fill="none" stroke="#4338ca" stroke-width="2"/>
+<circle cx="372" cy="156" r="4" fill="#4338ca"/>
+<path d="M944 147 L950 156 L956 147" fill="none" stroke="#4338ca" stroke-width="2"/>
+<text x="378" y="90" font-size="13" font-weight="700" fill="#4338ca">1</text>
+<text x="942" y="90" font-size="13" font-weight="700" fill="#4338ca" text-anchor="end">N</text>
+<rect x="24" y="122" width="257" height="156" rx="10" fill="#fff" stroke="#4338ca" stroke-width="1.5"/>
+<path d="M24 156 V132 a10 10 0 0 1 10 -10 H271 a10 10 0 0 1 10 10 V156 Z" fill="#4338ca"/>
+<text x="36" y="145" font-size="15" font-weight="700" fill="#fff">LOP</text>
+<text x="269" y="145" font-size="12" fill="#fff" text-anchor="end" opacity=".9">3 bản ghi</text>
+<rect x="24" y="156" width="101" height="44" fill="#fde68a" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="34" y="175" font-size="13.5" font-weight="700" fill="#1e2433">MaLop</text>
+<rect x="86" y="163" width="22" height="15" rx="4" fill="#b45309"/><text x="97" y="174" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="34" y="192" font-size="11" fill="#5a6377">CHAR(4)</text>
+<rect x="125" y="156" width="89" height="44" fill="#eef0ff" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="135" y="175" font-size="13.5" font-weight="700" fill="#1e2433">TenLop</text>
+<text x="135" y="192" font-size="11" fill="#5a6377">VARCHAR(20)</text>
+<rect x="214" y="156" width="67" height="44" fill="#eef0ff" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="224" y="175" font-size="13.5" font-weight="700" fill="#1e2433">SiSo</text>
+<text x="224" y="192" font-size="11" fill="#5a6377">INT</text>
+<line x1="24" y1="200" x2="281" y2="200" stroke="#e3e6ef"/>
+<text x="34" y="218" font-size="13" fill="#1e2433">12A1</text>
+<text x="135" y="218" font-size="13" fill="#1e2433">Lớp 12A1</text>
+<text x="224" y="218" font-size="13" fill="#1e2433">40</text>
+<rect x="25" y="226" width="255" height="26" fill="#f6f7fb"/>
+<line x1="24" y1="226" x2="281" y2="226" stroke="#e3e6ef"/>
+<text x="34" y="244" font-size="13" fill="#1e2433">12A2</text>
+<text x="135" y="244" font-size="13" fill="#1e2433">Lớp 12A2</text>
+<text x="224" y="244" font-size="13" fill="#1e2433">38</text>
+<line x1="24" y1="252" x2="281" y2="252" stroke="#e3e6ef"/>
+<text x="34" y="270" font-size="13" fill="#1e2433">12A3</text>
+<text x="135" y="270" font-size="13" fill="#1e2433">Lớp 12A3</text>
+<text x="224" y="270" font-size="13" fill="#1e2433">41</text>
+<line x1="125" y1="200" x2="125" y2="278" stroke="#e3e6ef"/>
+<line x1="214" y1="200" x2="214" y2="278" stroke="#e3e6ef"/>
+<rect x="325" y="122" width="522" height="208" rx="10" fill="#fff" stroke="#4338ca" stroke-width="1.5"/>
+<path d="M325 156 V132 a10 10 0 0 1 10 -10 H837 a10 10 0 0 1 10 10 V156 Z" fill="#4338ca"/>
+<text x="337" y="145" font-size="15" font-weight="700" fill="#fff">HOCSINH</text>
+<text x="835" y="145" font-size="12" fill="#fff" text-anchor="end" opacity=".9">5 bản ghi</text>
+<rect x="325" y="156" width="93" height="44" fill="#fde68a" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="335" y="175" font-size="13.5" font-weight="700" fill="#1e2433">MaHS</text>
+<rect x="380" y="163" width="22" height="15" rx="4" fill="#b45309"/><text x="391" y="174" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="335" y="192" font-size="11" fill="#5a6377">CHAR(4)</text>
+<rect x="418" y="156" width="124" height="44" fill="#eef0ff" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="428" y="175" font-size="13.5" font-weight="700" fill="#1e2433">HoTen</text>
+<text x="428" y="192" font-size="11" fill="#5a6377">VARCHAR(50)</text>
+<rect x="542" y="156" width="102" height="44" fill="#eef0ff" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="552" y="175" font-size="13.5" font-weight="700" fill="#1e2433">NgaySinh</text>
+<text x="552" y="192" font-size="11" fill="#5a6377">DATE</text>
+<rect x="644" y="156" width="102" height="44" fill="#eef0ff" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="654" y="175" font-size="13.5" font-weight="700" fill="#1e2433">GioiTinh</text>
+<text x="654" y="192" font-size="11" fill="#5a6377">VARCHAR(3)</text>
+<rect x="746" y="156" width="101" height="44" fill="#dbeafe" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="756" y="175" font-size="13.5" font-weight="700" fill="#1e2433">MaLop</text>
+<rect x="808" y="163" width="22" height="15" rx="4" fill="#1d4ed8"/><text x="819" y="174" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="756" y="192" font-size="11" fill="#5a6377">CHAR(4)</text>
+<line x1="325" y1="200" x2="847" y2="200" stroke="#e3e6ef"/>
+<text x="335" y="218" font-size="13" fill="#1e2433">HS01</text>
+<text x="428" y="218" font-size="13" fill="#1e2433">Nguyễn Văn An</text>
+<text x="552" y="218" font-size="13" fill="#1e2433">2008-03-15</text>
+<text x="654" y="218" font-size="13" fill="#1e2433">Nam</text>
+<text x="756" y="218" font-size="13" fill="#1e2433">12A1</text>
+<rect x="326" y="226" width="520" height="26" fill="#f6f7fb"/>
+<line x1="325" y1="226" x2="847" y2="226" stroke="#e3e6ef"/>
+<text x="335" y="244" font-size="13" fill="#1e2433">HS02</text>
+<text x="428" y="244" font-size="13" fill="#1e2433">Trần Thị Bình</text>
+<text x="552" y="244" font-size="13" fill="#1e2433">2008-11-02</text>
+<text x="654" y="244" font-size="13" fill="#1e2433">Nữ</text>
+<text x="756" y="244" font-size="13" fill="#1e2433">12A1</text>
+<line x1="325" y1="252" x2="847" y2="252" stroke="#e3e6ef"/>
+<text x="335" y="270" font-size="13" fill="#1e2433">HS03</text>
+<text x="428" y="270" font-size="13" fill="#1e2433">Lê Minh Châu</text>
+<text x="552" y="270" font-size="13" fill="#1e2433">2008-07-21</text>
+<text x="654" y="270" font-size="13" fill="#1e2433">Nam</text>
+<text x="756" y="270" font-size="13" fill="#1e2433">12A2</text>
+<rect x="326" y="278" width="520" height="26" fill="#f6f7fb"/>
+<line x1="325" y1="278" x2="847" y2="278" stroke="#e3e6ef"/>
+<text x="335" y="296" font-size="13" fill="#1e2433">HS04</text>
+<text x="428" y="296" font-size="13" fill="#1e2433">Phạm Thu Dung</text>
+<text x="552" y="296" font-size="13" fill="#1e2433">2008-01-09</text>
+<text x="654" y="296" font-size="13" fill="#1e2433">Nữ</text>
+<text x="756" y="296" font-size="13" fill="#1e2433">12A2</text>
+<line x1="325" y1="304" x2="847" y2="304" stroke="#e3e6ef"/>
+<text x="335" y="322" font-size="13" fill="#1e2433">HS05</text>
+<text x="428" y="322" font-size="13" fill="#1e2433">Nguyễn Hoàng Em</text>
+<text x="552" y="322" font-size="13" fill="#1e2433">2008-05-30</text>
+<text x="654" y="322" font-size="13" fill="#1e2433">Nam</text>
+<text x="756" y="322" font-size="13" fill="#1e2433">12A1</text>
+<line x1="418" y1="200" x2="418" y2="330" stroke="#e3e6ef"/>
+<line x1="542" y1="200" x2="542" y2="330" stroke="#e3e6ef"/>
+<line x1="644" y1="200" x2="644" y2="330" stroke="#e3e6ef"/>
+<line x1="746" y1="200" x2="746" y2="330" stroke="#e3e6ef"/>
+<rect x="891" y="122" width="312" height="286" rx="10" fill="#fff" stroke="#4338ca" stroke-width="1.5"/>
+<path d="M891 156 V132 a10 10 0 0 1 10 -10 H1193 a10 10 0 0 1 10 10 V156 Z" fill="#4338ca"/>
+<text x="903" y="145" font-size="15" font-weight="700" fill="#fff">DIEM</text>
+<text x="1191" y="145" font-size="12" fill="#fff" text-anchor="end" opacity=".9">8 bản ghi</text>
+<rect x="891" y="156" width="118" height="44" fill="#fde68a" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="901" y="175" font-size="13.5" font-weight="700" fill="#1e2433">MaHS</text>
+<rect x="946" y="163" width="22" height="15" rx="4" fill="#b45309"/><text x="957" y="174" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<rect x="971" y="163" width="22" height="15" rx="4" fill="#1d4ed8"/><text x="982" y="174" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="901" y="192" font-size="11" fill="#5a6377">CHAR(4)</text>
+<rect x="1009" y="156" width="101" height="44" fill="#fde68a" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="1019" y="175" font-size="13.5" font-weight="700" fill="#1e2433">MaMon</text>
+<rect x="1071" y="163" width="22" height="15" rx="4" fill="#b45309"/><text x="1082" y="174" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="1019" y="192" font-size="11" fill="#5a6377">VARCHAR(6)</text>
+<rect x="1110" y="156" width="93" height="44" fill="#eef0ff" stroke="#4338ca" stroke-opacity=".35"/>
+<text x="1120" y="175" font-size="13.5" font-weight="700" fill="#1e2433">Diem</text>
+<text x="1120" y="192" font-size="11" fill="#5a6377">DECIMAL(4,2)</text>
+<line x1="891" y1="200" x2="1203" y2="200" stroke="#e3e6ef"/>
+<text x="901" y="218" font-size="13" fill="#1e2433">HS01</text>
+<text x="1019" y="218" font-size="13" fill="#1e2433">TIN</text>
+<text x="1120" y="218" font-size="13" fill="#1e2433">9.0</text>
+<rect x="892" y="226" width="310" height="26" fill="#f6f7fb"/>
+<line x1="891" y1="226" x2="1203" y2="226" stroke="#e3e6ef"/>
+<text x="901" y="244" font-size="13" fill="#1e2433">HS01</text>
+<text x="1019" y="244" font-size="13" fill="#1e2433">TOAN</text>
+<text x="1120" y="244" font-size="13" fill="#1e2433">7.5</text>
+<line x1="891" y1="252" x2="1203" y2="252" stroke="#e3e6ef"/>
+<text x="901" y="270" font-size="13" fill="#1e2433">HS02</text>
+<text x="1019" y="270" font-size="13" fill="#1e2433">TIN</text>
+<text x="1120" y="270" font-size="13" fill="#1e2433">6.5</text>
+<rect x="892" y="278" width="310" height="26" fill="#f6f7fb"/>
+<line x1="891" y1="278" x2="1203" y2="278" stroke="#e3e6ef"/>
+<text x="901" y="296" font-size="13" fill="#1e2433">HS02</text>
+<text x="1019" y="296" font-size="13" fill="#1e2433">TOAN</text>
+<text x="1120" y="296" font-size="13" fill="#1e2433">8.0</text>
+<line x1="891" y1="304" x2="1203" y2="304" stroke="#e3e6ef"/>
+<text x="901" y="322" font-size="13" fill="#1e2433">HS03</text>
+<text x="1019" y="322" font-size="13" fill="#1e2433">TIN</text>
+<text x="1120" y="322" font-size="13" fill="#1e2433">8.0</text>
+<rect x="892" y="330" width="310" height="26" fill="#f6f7fb"/>
+<line x1="891" y1="330" x2="1203" y2="330" stroke="#e3e6ef"/>
+<text x="901" y="348" font-size="13" fill="#1e2433">HS04</text>
+<text x="1019" y="348" font-size="13" fill="#1e2433">TIN</text>
+<text x="1120" y="348" font-size="13" fill="#1e2433">5.5</text>
+<line x1="891" y1="356" x2="1203" y2="356" stroke="#e3e6ef"/>
+<text x="901" y="374" font-size="13" fill="#1e2433">HS04</text>
+<text x="1019" y="374" font-size="13" fill="#1e2433">TOAN</text>
+<text x="1120" y="374" font-size="13" fill="#1e2433">9.0</text>
+<rect x="892" y="382" width="310" height="26" fill="#f6f7fb"/>
+<line x1="891" y1="382" x2="1203" y2="382" stroke="#e3e6ef"/>
+<text x="901" y="400" font-size="13" fill="#1e2433">HS05</text>
+<text x="1019" y="400" font-size="13" fill="#1e2433">TIN</text>
+<text x="1120" y="400" font-size="13" fill="#1e2433">7.0</text>
+<line x1="1009" y1="200" x2="1009" y2="408" stroke="#e3e6ef"/>
+<line x1="1110" y1="200" x2="1110" y2="408" stroke="#e3e6ef"/>
+<rect x="24" y="440" width="22" height="15" rx="4" fill="#b45309"/><text x="35" y="451" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">PK</text>
+<text x="54" y="452" font-size="13" fill="#1e2433">Khóa chính</text>
+<rect x="144" y="440" width="22" height="15" rx="4" fill="#1d4ed8"/><text x="155" y="451" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">FK</text>
+<text x="174" y="452" font-size="13" fill="#1e2433">Khóa ngoài</text>
+<path d="M274 448 H324" stroke="#4338ca" stroke-width="2"/><circle cx="274" cy="448" r="4" fill="#4338ca"/><path d="M318 442 L324 448 L318 454" fill="none" stroke="#4338ca" stroke-width="2"/>
+<text x="332" y="452" font-size="13" fill="#1e2433">Liên kết 1 – N: khóa chính (bảng cha) → khóa ngoài (bảng con)</text>
+<text x="1203" y="452" font-size="12" fill="#5a6377" text-anchor="end">Mỗi hàng là một bản ghi · Mỗi cột là một trường · Dữ liệu minh họa</text>
+</svg>
