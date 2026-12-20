@@ -437,11 +437,20 @@ export function TopicPracticeArena({
         {topicId !== null && (
           <div className="space-y-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-slate-700">
-                {groupMode
-                  ? 'Làm lần lượt từng nhóm (khoảng 25–30 câu, đủ mức Biết – Hiểu – Vận dụng).'
-                  : 'Tự chọn bộ câu theo bộ lọc.'}
-              </p>
+              <div>
+                <p className="text-xs font-semibold text-slate-700">
+                  {groupMode
+                    ? 'Làm lần lượt từng nhóm (khoảng 25–30 câu, đủ mức Biết – Hiểu – Vận dụng).'
+                    : 'Tự chọn bộ câu theo bộ lọc.'}
+                </p>
+                {groupMode && (
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Làm hết một nhóm: <b className="text-indigo-700">+40 XP</b>, thêm{' '}
+                    <b className="text-amber-600">+10 XP mỗi sao</b> (★ đúng từ 50%, ★★ từ 70%, ★★★ từ 90%).
+                    Làm lại câu sai để lên sao.
+                  </p>
+                )}
+              </div>
               <div className="flex gap-1.5">
                 {(
                   [
@@ -491,6 +500,16 @@ export function TopicPracticeArena({
                       <span className={isCurrent ? 'text-indigo-100' : 'text-slate-500'}>
                         {g.answered_count}/{g.question_count} câu · đúng {g.correct_count}
                       </span>
+                      {g.best_stars !== null && (
+                        <span
+                          className={`tracking-wider ${isCurrent ? 'text-amber-200' : 'text-amber-500'}`}
+                          aria-label={`Đạt ${g.best_stars}/3 sao`}
+                          title="Sao theo tỉ lệ đúng: từ 50% được 1 sao, từ 70% 2 sao, từ 90% 3 sao"
+                        >
+                          {'★'.repeat(g.best_stars)}
+                          {'☆'.repeat(3 - g.best_stars)}
+                        </span>
+                      )}
                     </button>
                   );
                 })}

@@ -59,6 +59,11 @@ export interface PracticeGroupSummary {
   van_dung_count: number;
   answered_count: number;
   correct_count: number;
+  /** Sao của lượt hoàn thành gần nhất (null = nhóm chưa hoàn thành) */
+  stars: number | null;
+  /** Sao cao nhất từng đạt (dùng để hiển thị & tính thưởng) */
+  best_stars: number | null;
+  completed_at: string | null;
 }
 
 export async function fetchPracticeGroups(topicId: string): Promise<PracticeGroupSummary[]> {

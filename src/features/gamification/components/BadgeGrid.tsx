@@ -1,9 +1,13 @@
 import {
   Award,
   Code,
+  Flag,
   Flame,
   Lock,
   Map,
+  Mountain,
+  Rocket,
+  Star,
   Sunrise,
   Target,
   Terminal,
@@ -23,6 +27,10 @@ const BADGE_ICON_MAP: Record<string, LucideIcon> = {
   terminal: Terminal,
   trophy: Trophy,
   'trending-up': TrendingUp,
+  rocket: Rocket,
+  mountain: Mountain,
+  flag: Flag,
+  star: Star,
 };
 
 interface BadgeGridProps {

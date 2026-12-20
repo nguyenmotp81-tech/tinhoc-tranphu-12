@@ -90,7 +90,7 @@ async function awardXp(uid: string, amount: number, daysAgo = 0) {
 }
 
 describe('Danh mục', () => {
-  test('6 cấp độ, 8 huy hiệu, 5 nhiệm vụ hằng ngày', async () => {
+  test('6 cấp độ, 12 huy hiệu, 6 nhiệm vụ hằng ngày', async () => {
     await t.asSuper();
     const levels = await t.q<{ title: string }>(`SELECT title FROM public.levels ORDER BY level`);
     expect(levels.map((l) => l.title)).toEqual([
@@ -112,10 +112,14 @@ describe('Danh mục', () => {
         'Cao thủ Python',
         'Chinh phục đề thi',
         'Tiến bộ vượt bậc',
+        'Khởi động luyện đề',
+        'Chinh phục 10 nhóm',
+        'Phủ kín một chủ đề',
+        'Bậc thầy 3 sao',
       ].sort(),
     );
     const m = await missions(student);
-    expect(Object.keys(m).sort()).toEqual(['ANSWER_10', 'FINISH_1_EXAM', 'PRACTICE_SET', 'READ_1_LESSON', 'REVIEW_WRONG']);
+    expect(Object.keys(m).sort()).toEqual(['ANSWER_10', 'FINISH_1_EXAM', 'PRACTICE_GROUP', 'PRACTICE_SET', 'READ_1_LESSON', 'REVIEW_WRONG']);
   });
 });
 
@@ -442,7 +446,7 @@ describe('Nhân vật đồng hành và trang chủ', () => {
       streak_days: 1,
       studied_today: true,
     });
-    expect(home.badges).toHaveLength(8);
+    expect(home.badges).toHaveLength(12);
     expect(home.badges.find((b) => b.code === 'FIRST_DAY')?.earned_at).toBeTruthy();
     expect(Number(home.today_xp)).toBe(Number(home.xp));
   });

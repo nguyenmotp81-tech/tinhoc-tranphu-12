@@ -522,6 +522,24 @@ export type Database = {
           },
         ];
       };
+      practice_group_completions: {
+        Row: {
+          id: string;
+          user_id: string;
+          topic_id: string;
+          group_no: number;
+          question_count: number;
+          correct_count: number;
+          stars: number;
+          best_stars: number;
+          xp_awarded: number;
+          first_completed_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       assignments: {
         Row: {
           id: string;
@@ -677,7 +695,14 @@ export type Database = {
           van_dung_count: number;
           answered_count: number;
           correct_count: number;
+          stars: number | null;
+          best_stars: number | null;
+          completed_at: string | null;
         }[];
+      };
+      get_students_practice_group_progress: {
+        Args: { p_class_name?: string | null };
+        Returns: Json;
       };
       get_practice_group_questions: {
         Args: { p_topic_id: string; p_group_no: number };
@@ -924,7 +949,7 @@ export type Database = {
       exam_type: 'official' | 'sample' | 'mock' | 'topic_test';
       exam_section: 'part1_mcq' | 'part2_common' | 'part2_cs' | 'part2_ict';
       attempt_status: 'in_progress' | 'submitted' | 'expired';
-      xp_source: 'lesson' | 'practice' | 'exam' | 'mission' | 'streak' | 'badge' | 'progress' | 'assignment';
+      xp_source: 'lesson' | 'practice' | 'exam' | 'mission' | 'streak' | 'badge' | 'progress' | 'assignment' | 'practice_group';
       mission_action:
         | 'complete_lesson'
         | 'answer_practice_correct'
@@ -932,7 +957,8 @@ export type Database = {
         | 'earn_xp'
         | 'answer_practice'
         | 'review_wrong'
-        | 'complete_practice_set';
+        | 'complete_practice_set'
+        | 'complete_practice_group';
       /** profiles.companion là text có CHECK (không phải ENUM trong CSDL) */
       companion_kind: 'bit' | 'byte' | 'pixel' | 'code' | 'panda' | 'capy' | 'duck' | 'bunny';
       assignment_type: 'lesson' | 'practice_topic' | 'exam';

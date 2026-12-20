@@ -16,6 +16,7 @@ import { TeacherDashboardPage } from '@/features/teacher/analytics/TeacherDashbo
 import { TeacherAssignmentsPage } from '@/features/teacher/assignments/pages/TeacherAssignmentsPage';
 import { StudentsManagementPage } from '@/features/teacher/classes/StudentsManagementPage';
 import { CmsLibraryPage } from '@/features/teacher/cms/pages/CmsLibraryPage';
+import { PracticeGroupProgressPage } from '@/features/teacher/practice-groups/pages/PracticeGroupProgressPage';
 import { QuestionBankPage } from '@/features/teacher/question-bank/pages/QuestionBankPage';
 import { TeacherExamDetailPage } from '@/features/teacher/exams/pages/TeacherExamDetailPage';
 import { TeacherExamsPage } from '@/features/teacher/exams/pages/TeacherExamsPage';
@@ -71,6 +72,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/teacher', element: <TeacherDashboardPage /> },
       { path: '/teacher/students', element: <StudentsManagementPage /> },
+      { path: '/teacher/practice-groups', element: <PracticeGroupProgressPage /> },
       { path: '/teacher/assignments', element: <TeacherAssignmentsPage /> },
       { path: '/teacher/cms', element: <CmsLibraryPage /> },
       { path: '/teacher/questions', element: <QuestionBankPage /> },

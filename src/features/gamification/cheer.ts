@@ -4,7 +4,7 @@
  */
 export type CheerEvent =
   | { kind: 'lesson'; xp?: number; score?: number }
-  | { kind: 'practice_group'; groupNo: number; correct: number; total: number }
+  | { kind: 'practice_group'; groupNo: number; correct: number; total: number; stars?: number; xp?: number }
   | { kind: 'exam'; score: number; xp?: number }
   | { kind: 'mission'; xp?: number };
 

@@ -20,7 +20,10 @@ function toPayload(e: CheerEvent): CelebrationPayload {
       const ratio = e.total > 0 ? e.correct / e.total : 0;
       return {
         title: `Hoàn thành nhóm luyện tập ${e.groupNo}!`,
-        subtitle: `Em đúng ${e.correct}/${e.total} câu.`,
+        subtitle:
+          `Em đúng ${e.correct}/${e.total} câu.` +
+          (e.stars !== undefined ? ` ${'★'.repeat(e.stars)}${'☆'.repeat(3 - e.stars)}` : '') +
+          (e.xp ? ` +${e.xp} XP` : ''),
         highlight: ratio >= 0.8 ? 'Phong độ quá đỉnh!' : 'Các câu sai sẽ có trong mục Ôn tập câu sai để em luyện lại.',
         companionLine:
           ratio >= 0.8

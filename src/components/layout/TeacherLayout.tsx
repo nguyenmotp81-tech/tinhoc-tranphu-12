@@ -4,6 +4,7 @@ import {
   ClipboardList,
   Database,
   GraduationCap,
+  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -30,6 +31,7 @@ interface NavEntry {
 const TEACHER_NAV: NavEntry[] = [
   { to: '/teacher', label: 'Tổng quan & Phân tích', icon: LayoutDashboard, end: true },
   { to: '/teacher/students', label: 'Theo dõi học sinh', icon: Users },
+  { to: '/teacher/practice-groups', label: 'Tiến độ luyện đề', icon: Layers },
   { to: '/teacher/assignments', label: 'Giao nhiệm vụ', icon: CalendarCheck2 },
   { to: '/teacher/cms', label: 'Kho nội dung', icon: BookMarked },
   { to: '/teacher/questions', label: 'Ngân hàng câu hỏi', icon: Database },
