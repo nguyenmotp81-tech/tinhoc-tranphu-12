@@ -1,6 +1,10 @@
 import { STUDY_TRACK_SHORT, TOPIC_TRACK_LABELS } from '@/lib/constants';
 import { exportToCsv } from '@/lib/utils';
-import type { StudentProgressRow, StudentTopicStatRow } from '@/types/domain';
+import type {
+  ProvisionAccountsResponse,
+  StudentProgressRow,
+  StudentTopicStatRow,
+} from '@/types/domain';
 
 type SheetCell = string | number | boolean | null | undefined;
 
@@ -181,6 +185,47 @@ export function exportStudentsReportExcel(
   const link = document.createElement('a');
   link.href = url;
   link.setAttribute('download', `bao-cao-hoc-tap${suffix}.xls`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+type ProvisionResultItem = ProvisionAccountsResponse['results'][number];
+
+const PROVISION_STATUS_LABELS: Record<ProvisionResultItem['status'], string> = {
+  created: 'Tạo thành công',
+  duplicate: 'Trùng tên đăng nhập',
+  invalid: 'Dữ liệu không hợp lệ',
+  error: 'Lỗi hệ thống',
+};
+
+/**
+ * Xuất kết quả cấp tài khoản ra tệp Excel (.xls). Không bao giờ ghi mật khẩu vào tệp.
+ */
+export function exportProvisionResultsExcel(
+  role: 'student' | 'teacher',
+  results: ProvisionResultItem[],
+): void {
+  const xml = buildSpreadsheetXml([
+    {
+      name: 'Ket qua cap tai khoan',
+      headers: ['STT', 'Tên đăng nhập', 'Họ và tên', 'Trạng thái', 'Ghi chú'],
+      rows: results.map((r) => [
+        r.row,
+        r.username,
+        r.full_name,
+        PROVISION_STATUS_LABELS[r.status] ?? r.status,
+        r.message,
+      ]),
+    },
+  ]);
+
+  const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', `ket-qua-cap-tai-khoan-${role}.xls`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

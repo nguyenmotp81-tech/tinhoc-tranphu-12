@@ -288,7 +288,7 @@ export function StudentsManagementPage() {
                 description={
                   search.trim() || classFilter
                     ? 'Hãy thử thay đổi bộ lọc lớp hoặc từ khóa tìm kiếm.'
-                    : 'Bấm "Cấp tài khoản" để tạo lẻ hoặc nhập danh sách học sinh từ tệp CSV / Excel.'
+                    : 'Bấm "Cấp tài khoản" để tạo lẻ hoặc nhập danh sách học sinh từ tệp Excel (.xlsx).'
                 }
                 action={
                   !search.trim() && !classFilter ? (
