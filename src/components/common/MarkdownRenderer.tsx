@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
+import { HtmlResultPreview } from '@/components/common/HtmlResultPreview';
 import { createHeadingIdAssigner } from '@/lib/markdown';
 import { cn } from '@/lib/utils';
 
@@ -107,9 +108,36 @@ function rehypeHeadingIds() {
   };
 }
 
+/**
+ * Khối ```ket-qua (kết quả hiển thị của câu hỏi HTML) được đổi thành một nút
+ * giữ chỗ mang mã HTML dạng chữ; components.div dựng nó bằng HtmlResultPreview
+ * (dựng an toàn, không chèn HTML thô). Chạy trước rehypeHighlight.
+ */
+function rehypeHtmlResult() {
+  return (tree: HastNode) => {
+    const walk = (node: HastNode) => {
+      node.children = node.children?.map((child) => {
+        const code = child.tagName === 'pre' ? child.children?.find((c) => c.tagName === 'code') : undefined;
+        const classes = code?.properties?.className;
+        if (code && Array.isArray(classes) && classes.includes('language-ket-qua')) {
+          return {
+            type: 'element',
+            tagName: 'div',
+            properties: { dataKetQua: hastText(code) },
+            children: [],
+          };
+        }
+        walk(child);
+        return child;
+      });
+    };
+    walk(tree);
+  };
+}
+
 const PLUGINS_DEFAULT = [remarkGfm];
 const PLUGINS_LINE_BREAKS = [remarkGfm, remarkBreaks];
-const REHYPE_PLUGINS = [rehypeHeadingIds, rehypeHighlight];
+const REHYPE_PLUGINS = [rehypeHeadingIds, rehypeHtmlResult, rehypeHighlight];
 
 /**
  * memo + components cố định: trang bài học cập nhật đồng hồ thời gian học mỗi giây,
@@ -148,6 +176,11 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
             {children}
           </h3>
         );
+      },
+      div: ({ node, children }) => {
+        const html = node?.properties?.dataKetQua;
+        if (typeof html === 'string') return <HtmlResultPreview html={html} />;
+        return <div>{children}</div>;
       },
       p: ({ children }) => <p className="leading-7 text-slate-700">{children}</p>,
       ul: ({ children }) => (
