@@ -31,6 +31,73 @@ function normalize(text: string): string {
     .toLowerCase();
 }
 
+const TYPE_DOT: Record<ExamType, string> = {
+  official: 'bg-rose-500',
+  sample: 'bg-indigo-500',
+  mock: 'bg-amber-500',
+  topic_test: 'bg-emerald-500',
+};
+
+/** Sắp xếp trong nhóm: năm mới trước, rồi theo tên gọn. */
+function compareExams(a: ExamCatalogItem, b: ExamCatalogItem): number {
+  const ya = a.exam_year ?? 0;
+  const yb = b.exam_year ?? 0;
+  if (ya !== yb) return yb - ya;
+  return shortName(a).localeCompare(shortName(b), 'vi');
+}
+
+/** Tên gọn của đề: nơi ra đề (bỏ tiền tố "Sở GD&ĐT", "Trường"). */
+function shortName(e: ExamCatalogItem): string {
+  const source = e.source
+    .replace(/^Sở\s+GD\s*&\s*ĐT\s+/i, '')
+    .replace(/^Trường\s+/i, '')
+    .trim();
+  if (e.exam_type === 'official') return `TN THPT ${e.exam_year ?? ''}`.trim();
+  return source || e.title;
+}
+
+/** Các nhãn phụ lấy từ tiêu đề: "Lần 2", "Mã 0525". */
+function examTags(e: ExamCatalogItem): string[] {
+  const tags: string[] = [];
+  const round = /lần\s*(\d+)/i.exec(e.title);
+  if (round) tags.push(`Lần ${round[1]}`);
+  const code = /mã\s*đề\s*([\w-]+)/i.exec(e.title);
+  if (code) tags.push(`Mã ${code[1]}`);
+  return tags;
+}
+
+function ExamRow({ exam: e, onOpen }: { exam: ExamCatalogItem; onOpen: () => void }) {
+  const tags = examTags(e);
+  return (
+    <div className="flex items-center gap-3 px-4 py-2.5 hover:bg-indigo-50/40">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-bold text-slate-900" title={e.title}>
+          {shortName(e)}
+          {tags.length > 0 && (
+            <span className="font-semibold text-slate-500"> · {tags.join(' · ')}</span>
+          )}
+        </p>
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+          <span>{e.duration_minutes} phút</span>
+          {e.in_progress_attempt_id ? (
+            <Badge tone="gold">Đang làm dở</Badge>
+          ) : e.my_attempt_count > 0 ? (
+            <Badge tone="green">
+              Cao nhất {formatScore(e.my_best_score)} · {e.my_attempt_count} lần
+            </Badge>
+          ) : (
+            <Badge tone="slate">Chưa làm</Badge>
+          )}
+          {e.assignment && <Badge tone="blue">Được giao</Badge>}
+        </div>
+      </div>
+      <Button size="sm" variant={e.in_progress_attempt_id ? 'gold' : e.my_attempt_count > 0 ? 'outline' : 'primary'} onClick={onOpen}>
+        {e.in_progress_attempt_id ? 'Làm tiếp' : e.my_attempt_count > 0 ? 'Làm lại' : 'Làm đề'}
+      </Button>
+    </div>
+  );
+}
+
 export function ExamCenterPage() {
   const { data: exams, isLoading, error, refetch } = useExamCatalog();
   const history = useMyExamHistory();
@@ -206,7 +273,7 @@ export function ExamCenterPage() {
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Tìm theo tên đề hoặc nguồn (vd: Bộ GD&ĐT, Sở Hà Nội, 0504)…"
+                  placeholder="Tìm theo tỉnh, trường hoặc mã đề (vd: Khánh Hòa, Nghi Lộc, 0504)…"
                   className="w-full rounded-lg border border-slate-200 py-2 pl-8 pr-3 text-sm"
                 />
               </div>
@@ -240,35 +307,32 @@ export function ExamCenterPage() {
               description="Đề sẽ xuất hiện khi giáo viên tải lên và xuất bản. Em thử chọn mục khác hoặc bỏ bớt bộ lọc."
             />
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {filtered.map((e) => {
-                const hasBranches = e.part2_cs_count > 0 || e.part2_ict_count > 0;
+            <div className="space-y-4">
+              {EXAM_TYPE_ORDER.map((type) => {
+                const group = filtered.filter((e) => e.exam_type === type).sort(compareExams);
+                if (group.length === 0) return null;
                 return (
-                  <Card key={e.id} className="flex flex-col">
-                    <CardContent className="flex flex-1 flex-col gap-3 p-4">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge tone={e.exam_type === 'official' ? 'rose' : e.exam_type === 'sample' ? 'indigo' : 'gold'}>
-                          {EXAM_TYPE_SHORT[e.exam_type]}
-                        </Badge>
-                        {e.exam_year && <Badge tone="slate">{e.exam_year}</Badge>}
-                        {e.in_progress_attempt_id && <Badge tone="gold">Đang làm dở</Badge>}
-                        {e.assignment && <Badge tone="blue">Được giao</Badge>}
+                  <Card key={type}>
+                    <CardContent className="p-0">
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
+                        <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                          <span className={`h-2.5 w-2.5 rounded-full ${TYPE_DOT[type]}`} />
+                          {EXAM_TYPE_LABELS[type]}
+                        </h2>
+                        <span className="text-xs font-semibold text-slate-500">{group.length} đề</span>
                       </div>
-                      <h3 className="text-base font-extrabold text-slate-900">{e.title}</h3>
-                      <p className="text-xs text-slate-500">
-                        Nguồn: {e.source} · {e.duration_minutes} phút ·{' '}
-                        {e.part1_count + e.part2_common_count + (hasBranches ? Math.max(e.part2_cs_count, e.part2_ict_count) : 0)} câu
-                      </p>
-                      <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-                        <span className="text-xs text-slate-600">
-                          {e.my_attempt_count > 0
-                            ? `Đã làm ${e.my_attempt_count} lần · cao nhất ${formatScore(e.my_best_score)}`
-                            : 'Chưa làm'}
-                        </span>
-                        <Button size="sm" onClick={() => setSelected(e)}>
-                          {e.in_progress_attempt_id ? 'Làm tiếp' : 'Xem đề'}
-                        </Button>
-                      </div>
+                      <ul className="divide-y divide-slate-100">
+                        {group.map((e, i) => (
+                          <li key={e.id}>
+                            {(i === 0 || group[i - 1].exam_year !== e.exam_year) && (
+                              <p className="bg-slate-50 px-4 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                                {e.exam_year ? `Năm ${e.exam_year}` : 'Không rõ năm'}
+                              </p>
+                            )}
+                            <ExamRow exam={e} onOpen={() => setSelected(e)} />
+                          </li>
+                        ))}
+                      </ul>
                     </CardContent>
                   </Card>
                 );

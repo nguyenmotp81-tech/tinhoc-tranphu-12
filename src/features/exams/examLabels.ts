@@ -4,14 +4,14 @@ import type { AttemptStatus, ExamSection, ExamType } from './services/examServic
 export const EXAM_TYPE_LABELS: Record<ExamType, string> = {
   official: 'Đề thi TN THPT chính thức',
   sample: 'Đề tham khảo của Bộ GD&ĐT',
-  mock: 'Đề thi thử của Sở GD&ĐT',
+  mock: 'Đề thi thử các tỉnh/trường',
   topic_test: 'Đề giáo viên biên soạn',
 };
 
 export const EXAM_TYPE_SHORT: Record<ExamType, string> = {
   official: 'Chính thức',
   sample: 'Tham khảo Bộ',
-  mock: 'Thi thử Sở',
+  mock: 'Thi thử',
   topic_test: 'Giáo viên biên soạn',
 };
 
